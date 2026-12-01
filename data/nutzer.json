@@ -24,6 +24,56 @@
    "angelegt": "2026-12-01",
    "rcSalz": "RmaQD6lyFJ2j88KdxNVyXA==",
    "wiederherstellung": "PkA+CsqCZx8kx8+MGMzg+NJNwsUZDzn/Zu+ZeiBT5MJw2Yw1rGxkJAJuxbmUlmEQbBmdjPglUYBRkegr"
+  },
+  "gast001": {
+   "admin": false,
+   "gesperrt": false,
+   "neu": true,
+   "salz": "TwQ6Uwwcw6UJaQ3GBnLHfQ==",
+   "passwort": "FBqHVo7lgJrmdciDUazii4/kP5h3XnCR0s5NP4Lrx7Z8PrA0cfI6imcYi2deMujZHI29aYojqW2lTYns",
+   "token": "ugKovNZ8eOx78awLhVi2Q5mKkHxre06cs+6FRf2UPYF74M4uQbWVuGz0HJiRKeEcR+0cQn87Oz4SUDNHAyPNmPum5OzWMhle94mfJM/M66vmWzaxVoHPPtJWw6iFT6hVZl1/XnZxfunRh+0+UPpVOTHlazea67djAw==",
+   "admin_kopie": "hImR2ghayL2/+D+5nfEyT5rp1TOeuH17jIifiHIG87YRyDhBi1Zyw3q7t0v+0x33b6ksXZY4HSeambaO",
+   "angelegt": "2026-12-01"
+  },
+  "gast002": {
+   "admin": false,
+   "gesperrt": false,
+   "neu": true,
+   "salz": "ru+ytQtb3CqSRUPGuw3Alg==",
+   "passwort": "H7gf0XqH3snzs9Ca0WS45A6hKaHeRvpp18typghONW94PJYOum35G0TXkzZfMDwYJ7pSGv0oQdHuZ5Ej",
+   "token": "ORwwVZkWnVrlSVzxWK/xJM4AE94oXcrinJ9f8SQKlX8xtcZSH+6sZJqHJc0NdwU29nb8l/KlvU+n4PB1clLbBaeF89X3aXkvlojUK1m46I4k0rvPEBryzycJ8z6pHGL36nRhAQBU3+syZmChs7Xo25rIxVc3JSxWLg==",
+   "admin_kopie": "xWtZJEkwkRerXxK16YHYBuwwcZI/27GH00uy/B7GMlmiJNXO++Tl65lYRV+YPgvEKpC9qIewrAMI23a8",
+   "angelegt": "2026-12-01"
+  },
+  "gast003": {
+   "admin": false,
+   "gesperrt": false,
+   "neu": true,
+   "salz": "wE+N3n3QQyop8XgEOaqLAw==",
+   "passwort": "Cka0Eu+eGLZ3RlagnHm41yjl8LUEfzMRLGHl36MlrB8S4bG3kU03uxzrW3xQzTFLUpEkMPMIGMjZ8qbC",
+   "token": "mQ9mB7M1sqESMNAhybcU6SLDBpUFcXKLET0SjCikalS8NIf5W1ZXq2Qtjr204jO7Ja6dpH1yUYto0NfL08jMAdXwzhT5PrXU2JuFkRbJdBlw77+GFaI9mxSw29aBDQySVglkEjKC8XkLlDfrIETmUqV36PaV5WTSrw==",
+   "admin_kopie": "5Qs3QUbtUK6aIKxg6f4zoouviz8qem/Ia1EYjh2ByCsHdH+2z4pwtarCTlOTAy7Du4yLjhx63PLGb1XE",
+   "angelegt": "2026-12-01"
+  },
+  "gast004": {
+   "admin": false,
+   "gesperrt": false,
+   "neu": true,
+   "salz": "WtCkTqp43FVA2RYPCbUbvQ==",
+   "passwort": "6UWuAU7zZaMaoWNCoJ04PBB6UsRQfVtK1V2nS+JkEMKq3M7KDHc856ev67HDGhypDSDTVSJ3PteyTOk4",
+   "token": "zI68I7nfe6+3rI+BZiNZkKKCA0UACDFcc9FuJFaa5A3EB/xZ7TFsJ8f6ghbJuZ+qsiP+6xvx8XkBxzxUaLmiPDlAvnA6oCo542Dd7ll5aEchF+qepw4ySpd8qAeLcQkNjB3FwuowaYQIJiqNYCwzVcUn+1TmmK8kDg==",
+   "admin_kopie": "ugNeAvaACc0D/VlLhRxDbjfcgXrct+4P55TAZ+gCDslOOMQ9Yh5oBTbFjY+euIko7nGr2V5uDWJrEotc",
+   "angelegt": "2026-12-01"
+  },
+  "gast005": {
+   "admin": false,
+   "gesperrt": false,
+   "neu": true,
+   "salz": "xLA/WqLd9uGigrn9neRofw==",
+   "passwort": "0T9ap5A5xae3IkrqWNAczyAK9UJugn9YWJHDej73+CrqKum2PLSRskplFIJG7lCjGdhQsnsdMsextioK",
+   "token": "7Ox5iwlqpzfstR5hlKhI87UWSCziaUqeQbsGLq9EfyTMkcBLaQ/5N4sts/gQBwTRaWnR8ByvPlqmzqYTMZdsYMdygDXJBNLQdgm79uFtSG14ijDQbjPbF29Lafu7xQf3SVQC55mLKUB8SToHbzpMgo00vGt+OHlnOQ==",
+   "admin_kopie": "GE84VQUDtc+MbcI6JMpZBOt8565N55chro8oa5HU5+5uUO6Tq4vlmaZHsqcIs8PaPiQk8pfbqgShti2X",
+   "angelegt": "2026-12-01"
   }
  }
 }
