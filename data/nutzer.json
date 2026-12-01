@@ -15,7 +15,7 @@
   },
   "gast1234": {
    "admin": false,
-   "gesperrt": false,
+   "gesperrt": true,
    "neu": false,
    "salz": "+KLHju2oTHvOu8audVxqqg==",
    "passwort": "pMQlXedkL4ZdVeb03bVMHnhCC4V0YT4rudk2IgbTZfiZRZe8/3tv0Nyb9pzDvjxU1TzW+h6tyYqhIlp6",
