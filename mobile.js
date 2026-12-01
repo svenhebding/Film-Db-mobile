@@ -14,6 +14,7 @@
   const ITER = 300000;            // PBKDF2-Runden
   const MIN_PW = 8;
   const NAME_OK = /^[a-z0-9][a-z0-9._-]{1,29}$/;
+  const GAST = /^gast/;           // Gastzugänge lassen sich in der Verwaltung gemeinsam an- und abschalten
   const SITZUNG = 'filmdb-sitzung';
   const STAND = document.currentScript.src.split('?')[1] || '';
 
@@ -469,8 +470,16 @@
           <button type="button" data-tun="sperren">${n.gesperrt ? 'Entsperren' : 'Sperren'}</button>
           <button type="button" data-tun="loeschen" class="danger">Löschen</button>`}</td></tr>`;
     }).join('');
+    // Gastzugänge: alle Konten, deren Name mit „gast“ beginnt – gemeinsam an- und abschalten
+    const gaeste = Object.entries(liste.nutzer).filter(([name, n]) => GAST.test(name) && !n.admin);
+    const aktiv = gaeste.filter(([, n]) => !n.gesperrt).length;
+    const gastBlock = gaeste.length ? `<h3>Gastzugänge</h3>
+      <div class="kgast"><span class="muted">${aktiv} von ${gaeste.length} aktiv</span>
+        <button type="button" data-gaeste="an"${aktiv === gaeste.length ? ' disabled' : ''}>Alle aktivieren</button>
+        <button type="button" data-gaeste="aus"${aktiv === 0 ? ' disabled' : ''}>Alle deaktivieren</button></div>` : '';
     el.innerHTML = `<div class="zeile">Verwaltung</div><h2>Nutzer</h2>
       <div class="ktabelle"><table><tbody>${zeilen}</tbody></table></div>
+      ${gastBlock}
       <h3>Neuer Nutzer</h3>
       <form id="kNeu" class="kreihe">
         <input name="name" placeholder="Name" autocapitalize="none" spellcheck="false" required>
@@ -488,6 +497,22 @@
     el.querySelector('#kApp').onclick = () => (fertigGeladen ? ebene(false) : weiter('app'));
     el.querySelector('#kAbmelden').onclick = abmelden;
     const fehler = err => { meldung(el, err.message); el.querySelector('.meldung').classList.remove('gut'); };
+
+    el.querySelectorAll('[data-gaeste]').forEach(knopf => {
+      knopf.onclick = async () => {
+        const an = knopf.dataset.gaeste === 'an';
+        try {
+          meldung(el, 'Speichert …', true);
+          let anzahl = 0;
+          await nutzerAendern(sitzung.token, `Verwaltung: Gastzugänge ${an ? 'aktiviert' : 'deaktiviert'}`, l => {
+            for (const [name, n] of Object.entries(l.nutzer)) {
+              if (GAST.test(name) && !n.admin && n.gesperrt === an) { n.gesperrt = !an; anzahl++; }
+            }
+          });
+          verwaltungKarte(`${anzahl} Gastzugänge ${an ? 'aktiviert' : 'deaktiviert'}.`);
+        } catch (err) { fehler(err); }
+      };
+    });
 
     el.querySelector('#kNeu').onsubmit = async e => {
       e.preventDefault();
