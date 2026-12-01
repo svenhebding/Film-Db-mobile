@@ -22,6 +22,11 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlencode, urlparse
 from urllib.request import Request, urlopen
 
+try:
+    import cloud      # gemeinsame Sammlung mit der Web-App (fehlt in der Web-App selbst)
+except ImportError:
+    cloud = None
+
 BASE = Path(__file__).parent
 DB = BASE / "filme.db"
 BACKUP = BASE / "filme_vor_normalisierung.db"   # Sicherung der alten, flachen Datenbank
@@ -270,7 +275,9 @@ def init_db():
             # Spalten, die spaeter dazukamen, in einer bestehenden Datenbank nachtragen
             if "synchronsprecher" not in {row["name"] for row in con.execute("PRAGMA table_info(mitwirkung)")}:
                 con.execute("ALTER TABLE mitwirkung ADD COLUMN synchronsprecher TEXT")
-            con.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+            # nur bei Bedarf schreiben: sonst aendert sich die Datei bei jedem Start (wichtig fuer den Abgleich)
+            if con.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
+                con.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
     finally:
         con.close()
 
@@ -1510,6 +1517,8 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.send(404, {"fehler": "Nicht gefunden"})
         elif url.path == "/api/titel":
+            if cloud:
+                cloud.pruefen_wenn_faellig()   # neuer Stand aus der Web-App?
             with db() as con:
                 self.send(200, all_titles(con))
         elif url.path == "/api/einstellungen":
@@ -1595,6 +1604,8 @@ def list_pdf_later(delay=8):
     """Laesst die Sendungsliste (PDF) neu erzeugen - kurz nach der letzten Aenderung, damit mehrere
     Aenderungen hintereinander nur einen Druck ausloesen. Fehlt das Skript, geschieht nichts."""
     global list_timer
+    if cloud:
+        cloud.spaeter_hochladen()   # Aenderung auch in die Web-App
 
     def run():
         try:
@@ -1613,6 +1624,22 @@ def list_pdf_later(delay=8):
     list_timer.start()
 
 
+def trailer_nachholen():
+    """Fehlende Trailer im Hintergrund suchen - etwa fuer Eintraege aus der Web-App, die YouTube nicht durchsuchen kann."""
+    with db() as con:
+        offen = [row["id"] for row in con.execute("SELECT id FROM titel WHERE coalesce(trailer, '') = '' ORDER BY id DESC")]
+    gefunden = 0
+    for item in offen:
+        try:
+            gefunden += bool(find_trailer(item))
+        except Exception:
+            pass
+        time.sleep(1)
+    if gefunden and cloud:
+        cloud.log(f"{gefunden} Trailer nachgetragen")
+        cloud.spaeter_hochladen()
+
+
 def watchdog():
     """Beendet den Server, wenn IDLE_SECONDS lang kein Tab mehr offen war."""
     while True:
@@ -1620,6 +1647,8 @@ def watchdog():
         with tabs_lock:
             idle = open_tabs == 0 and time.monotonic() - last_tab_seen > IDLE_SECONDS
         if idle:
+            if cloud and cloud.eingerichtet():
+                cloud.sicher_abgleichen("Beenden")
             os._exit(0)
 
 
@@ -1645,6 +1674,10 @@ if __name__ == "__main__":
             webbrowser.open(address)
         sys.exit(0)
     init_db()
+    if cloud and cloud.eingerichtet():
+        cloud.nach_dem_holen = list_pdf_later
+        cloud.sicher_abgleichen("Start")
+        threading.Thread(target=trailer_nachholen, daemon=True).start()
     lan = lan_address()
     print(f"Filmdatenbank laeuft auf {address}" + (f", im Heimnetz unter http://{lan}:{PORT}" if lan else "")
           + "  (Beenden mit Strg+C)")
@@ -1657,4 +1690,5 @@ if __name__ == "__main__":
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        pass
+        if cloud and cloud.eingerichtet():
+            cloud.sicher_abgleichen("Beenden")

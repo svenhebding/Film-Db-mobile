@@ -9,6 +9,12 @@ Die Filmdatenbank als Webanwendung, die überall im Browser läuft: **https://sv
 - Suche, Details, Besetzung usw. kommen wie in der Desktop-Version von Wikipedia/Wikidata: `app/server.py` läuft
   unverändert im Browser (Pyodide im Web Worker), `app/mobile_api.py` ersetzt Netzwerk und Datenbankzugriff.
 
+## Gemeinsam mit der PC-Version
+
+Die Desktop-Filmdatenbank (`../filmdatenbank`) kann dieselbe Sammlung nutzen: einmalig dort `python cloud.py`
+ausführen (Nutzer und Passwort der Web-App). Danach holt sie beim Start den Web-Stand, lädt eigene Änderungen
+hoch und trägt fehlende Trailer nach (die Web-App kann YouTube nicht durchsuchen).
+
 ## Konten
 
 - **senv** ist Admin. Nur der Admin kommt in die Verwaltung (Anmeldeseite → „Admin“ oder Konto-Menü → „Verwaltung“).
@@ -21,7 +27,7 @@ Die Filmdatenbank als Webanwendung, die überall im Browser läuft: **https://sv
 - Es gibt keinen Server: Sperre und Admin-Recht werden in der App durchgesetzt. Wer angemeldet ist, kennt das
   Schreib-Token und könnte das Repo auch an der App vorbei ändern. Fremde Sammlungen lesen kann er nicht.
 - Jede Speicherung ist ein Commit mit der ganzen (verschlüsselten) Sammlung; das Repo wächst damit langsam.
-- Trailer-Suche über YouTube ist im Browser gesperrt (CORS); bereits gespeicherte Trailer funktionieren.
+- Trailer-Suche über YouTube ist im Browser gesperrt (CORS); die PC-Version trägt fehlende Trailer nach.
 
 ## Entwicklung
 
