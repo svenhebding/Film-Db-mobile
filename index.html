@@ -1,0 +1,1494 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filmdatenbank</title>
+<!-- Favicon: kleine Filmrolle -->
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+<link rel="apple-touch-icon" href="images/filmdatenbank.png">
+<meta name="theme-color" content="#0c0c0c">
+<style>
+  /* Schwarz-Weiß wie die Willkommensseite */
+  :root {
+    --bg: #0c0c0c; --panel: #191919; --line: #3a3a38; --text: #ece8dc; --muted: #9d998e;
+    --accent: #ece8dc; --accent-text: #0b0b0b; --danger: #e5675f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  /* Platz für die Bildlaufleiste immer freihalten: kurze und lange Listen stehen an derselben Stelle */
+  html { min-height: 100%; background: var(--bg); overflow-y: scroll; scrollbar-gutter: stable; }
+  body { margin: 0; min-height: 100vh; color: var(--text);
+         background: radial-gradient(ellipse at center, #2b2b2b 0%, #0c0c0c 62%, #000 100%) fixed;
+         font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  header { border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 10; }
+  header div { position: relative; max-width: 900px; margin: 0 auto; padding: 10px 16px 7px; display: flex; gap: 4px 20px; align-items: center;
+               justify-content: flex-end; flex-wrap: wrap; }
+  /* zweite Zeile des Headers: die beiden Filter, rechtsbündig */
+  header .zeile2 { flex: 0 0 100%; display: flex; justify-content: flex-end; align-items: center; gap: 14px; margin-right: -4px; }
+  header a { color: var(--muted); text-decoration: none; }
+  header a:hover, header a.active { color: var(--text); }
+  /* Auswahlfelder im Header: schlank, damit sie nicht schwerer wirken als die Links daneben */
+  header select { padding: 2px 4px; font-size: 13px; line-height: 1.3; color: var(--muted); cursor: pointer;
+                  background: transparent; border-color: transparent; border-radius: 6px; }
+  header select:hover, header select:focus { border-color: var(--line); }
+  header select option { background: var(--panel); color: var(--text); }
+  /* eigener kleiner Pfeil; beim gewählten Genre sitzt an seiner Stelle das x zum Löschen */
+  header select { appearance: none; -webkit-appearance: none; padding-right: 18px;
+                  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239d998e' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 5px center / 8px no-repeat; }
+  header select.gewaehlt { background-image: none; color: var(--text); }
+  .wahl { position: relative; display: inline-block; }
+  #genreX { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; padding: 0; border: 0;
+            background: none; color: var(--muted); font-size: 14px; line-height: 15px; opacity: .75; }
+  #genreX:hover { color: var(--text); opacity: 1; border: 0; }
+  header select:hover, header select:focus { color: var(--text); }
+  /* Home: Filmrolle; beim Überfahren dreht sie sich und spult Film ab */
+  /* links, über beide Header-Zeilen hinweg senkrecht mittig */
+  header a.brand { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); display: block; width: 38px; height: 38px; }
+  .brand .reel { position: relative; z-index: 1; display: block; width: 38px; height: 38px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .7)); }
+  .brand .spin { transform-origin: 24px 24px; }
+  .brand .strip { position: absolute; left: 19px; top: 20px; height: 18px; width: 0; overflow: hidden; border-radius: 0 2px 2px 0;
+                  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
+  .brand .strip svg { display: block; width: 216px; height: 18px; max-width: none; }
+  /* Schriftzug als Titelbild im Film: ein langes Einzelbild zwischen den Perforationen, im Ton des Materials.
+     Es sitzt am vorderen Ende und kommt mit dem Streifen aus der Rolle. */
+  .brand .spruch { position: absolute; right: 8px; top: 4.6px; height: 8.8px; padding: 0 6px; display: flex; align-items: center;
+                   white-space: nowrap; border-radius: 1px; font: 400 7px/1 Georgia, "Times New Roman", serif; letter-spacing: .13em;
+                   text-transform: uppercase; color: #ddd6c2;
+                   background: linear-gradient(to bottom, rgba(255, 255, 255, .13), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .32)), #34312b;
+                   box-shadow: inset 0 0 0 .6px rgba(236, 232, 220, .3), inset 0 0 5px rgba(0, 0, 0, .55); }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 22px; margin: 0 0 16px; }
+  .muted { color: var(--muted); }
+  .bar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  input, select, textarea, button { font: inherit; color: var(--text); background: var(--panel);
+          border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  textarea { width: 100%; min-height: 200px; resize: vertical; }
+  button:disabled { opacity: .5; cursor: default; }
+  button, .btn { cursor: pointer; text-decoration: none; display: inline-block; color: var(--text);
+          background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 8px 14px; }
+  button:hover, .btn:hover { border-color: var(--accent); }
+  .primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+  .danger { color: var(--danger); }
+  .grow { flex: 1; min-width: 160px; }
+  .tablewrap { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  /* Suchleiste und Spaltenköpfe bleiben beim Scrollen unter dem Header stehen; --kopf und --such sind deren gemessene Höhen */
+  .bar.such { position: sticky; top: var(--kopf, 75px); z-index: 6; margin: -10px -16px 0; padding: 10px 16px 14px; }
+  .bar.such::before { content: ""; position: absolute; inset: 0; z-index: -1; transition: opacity .3s ease;
+              background: radial-gradient(ellipse at center, #2b2b2b 0%, #0c0c0c 62%, #000 100%) fixed; }
+  .bar.such input { clip-path: inset(-6px); transition: clip-path .38s cubic-bezier(.6, 0, .2, 1), transform .38s cubic-bezier(.6, 0, .2, 1), opacity .3s ease, visibility 0s; }
+  thead th { position: sticky; top: calc(var(--kopf, 75px) + var(--such, 66px)); z-index: 5; background: var(--panel); box-shadow: inset 0 -1px 0 var(--line);
+             transition: top .38s cubic-bezier(.6, 0, .2, 1); }
+  /* Heruntergescrollt (Klasse "suche-zu" am html-Element): Die Suchleiste klappt nach links zu einer Lupe zusammen,
+     die Spaltenköpfe rücken direkt unter den Header. Ein Klick auf die Lupe klappt die Leiste wieder auf. */
+  .lupe { position: absolute; left: -28px; top: 3px; width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border-radius: 50%;
+          border: 1px solid var(--line); background: var(--panel); color: var(--muted); opacity: 0; transform: scale(.4) rotate(-90deg);
+          pointer-events: none; transition: opacity .2s ease, transform .2s ease, color .15s, border-color .15s; }
+  .lupe:hover { color: var(--text); border-color: var(--text); }
+  .gefiltert .lupe::after { content: ""; position: absolute; top: 1px; right: 1px; width: 8px; height: 8px; border-radius: 50%; background: var(--text); }
+  .suche-zu .bar.such { pointer-events: none; }
+  .suche-zu .bar.such::before { opacity: 0; }
+  .suche-zu .bar.such input { clip-path: inset(-6px 100% -6px -6px); transform: translateX(-28px); opacity: 0; visibility: hidden;
+              transition: clip-path .38s cubic-bezier(.6, 0, .2, 1), transform .38s cubic-bezier(.6, 0, .2, 1), opacity .3s ease, visibility 0s .38s; }
+  .suche-zu .lupe { opacity: 1; transform: none; pointer-events: auto;
+              transition: opacity .25s ease .16s, transform .45s cubic-bezier(.34, 1.56, .64, 1) .16s, color .15s, border-color .15s; }
+  .suche-zu thead th { top: var(--kopf, 75px); }
+  @media (max-width: 980px) { .lupe { left: 21px; } }   /* kein Platz neben der Tabelle: Lupe in die leere linke Ecke der Kopfzeile */
+  @media (prefers-reduced-motion: reduce) { .bar.such input, .lupe, thead th { transition: none !important; } }
+  thead th:first-child { border-top-left-radius: 10px; } thead th:last-child { border-top-right-radius: 10px; }
+  tbody tr:last-child td:first-child { border-bottom-left-radius: 10px; } tbody tr:last-child td:last-child { border-bottom-right-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 500; font-size: 13px; cursor: pointer; user-select: none; }
+  th:hover { color: var(--text); }
+  .sortmark { font-size: 10px; margin-left: 4px; opacity: .3; }
+  .sortmark.on { opacity: .8; }
+  td:first-child { white-space: normal; font-weight: 500; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+  tbody tr:last-child td { border-bottom: 0; }
+  .num { text-align: right; }
+  .ctr { text-align: center; }
+  /* Feste Spaltenbreiten: Filme, Serien und die gemeinsame Liste sind deckungsgleich; der Titel nimmt den Rest */
+  th[data-sort="fsk"] { width: 76px; } th[data-sort="laufzeit"], th[data-sort="staffeln"] { width: 122px; }
+  th[data-sort="jahr"] { width: 82px; } th[data-sort="bewertung"] { width: 122px; }
+  .fsk { display: inline-block; min-width: 30px; text-align: center; padding: 1px 6px; border-radius: 5px;
+         font-size: 13px; font-weight: 600; color: #fff; }
+  .fsk0 { background: #8a8f98; } .fsk6 { background: #c9a200; } .fsk12 { background: #2e9e4f; }
+  .fsk16 { background: #2f7fd1; } .fsk18 { background: #d0443c; }
+  /* Bewertung 0-100: weiße Zahl im farbigen Kreis */
+  .score { display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%;
+           color: #fff; font-weight: 700; font-size: 15px; line-height: 1; text-shadow: 0 1px 2px rgba(0, 0, 0, .55);
+           box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); transition: transform .15s ease; }
+  .score:hover, .score:focus-visible { transform: scale(1.15); border: 0; }
+  .score.none { background: none; color: var(--muted); font-weight: 500; font-size: 9px; line-height: 1.05;
+           letter-spacing: .04em; text-transform: uppercase; text-shadow: none; box-shadow: inset 0 0 0 1px var(--line); }
+  .score.none:hover { color: var(--text); box-shadow: inset 0 0 0 1px var(--muted); }
+  .score.big { width: 52px; height: 52px; font-size: 21px; }
+  .score.big.none { font-size: 10px; }
+  .fix .score { pointer-events: none; }   /* Mittelwert der Staffeln: nur Anzeige */
+  .staffeln { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 20px; }
+  .staffeln > div { display: flex; align-items: center; gap: 12px; padding: 7px 9px 7px 14px;
+                    border: 1px solid var(--line); border-radius: 999px; }
+  .staffeln span { color: var(--muted); font-size: 14px; }
+  /* Eingabefenster im Stil der Titelkarte */
+  #rating { padding: 0; border: 0; background: none; color: var(--text); overflow: visible; }
+  #rating::backdrop { background: rgba(0, 0, 0, .72); }
+  #rating form { margin: 8px; padding: 26px 34px 24px; width: min(440px, 88vw); text-align: center; background: #111;
+           border: 2px solid var(--text); outline: 1px solid var(--text); outline-offset: 6px;
+           font-family: Georgia, "Times New Roman", serif; }
+  #rating .zeile { font-size: 12px; letter-spacing: .32em; text-transform: uppercase; color: var(--muted); }
+  #rating h2 { font-size: 19px; font-weight: 400; font-style: italic; margin: 8px 0 18px; }
+  #rating .kreis { display: grid; place-items: center; width: 112px; height: 112px; margin: 0 auto 14px; border-radius: 50%;
+           box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+  #rating .kreis.none { box-shadow: inset 0 0 0 1px var(--line); }
+  #ratingTotal { color: #fff; font: 700 52px/1 Georgia, serif; text-shadow: 0 2px 4px rgba(0, 0, 0, .55); }
+  /* Einzelpunkte: Name, Regler, Punkte */
+  #ratingRows { margin: 0 0 12px; font-family: "Segoe UI", system-ui, sans-serif; }
+  #rating .krit { display: grid; grid-template-columns: 132px 1fr 30px; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; color: var(--text); text-align: left; }
+  #rating .krit input { width: 100%; padding: 0; border: 0; background: none; accent-color: var(--text); margin: 0; }
+  #rating .krit output { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  #rating .retro { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 0 0 18px; font: 14px/1.2 "Segoe UI", system-ui, sans-serif; color: var(--text); cursor: pointer; }
+  #rating .retro input { width: 17px; height: 17px; margin: 0; padding: 0; accent-color: var(--text); }
+  #rating .retro span { color: var(--muted); }
+  #ratingSetup { position: absolute; left: 10px; bottom: 10px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: none;
+           color: var(--muted); font-size: 15px; line-height: 1; font-family: "Segoe UI", system-ui, sans-serif; }
+  #ratingSetup:hover, #ratingSetup[aria-expanded="true"] { color: var(--text); background: var(--line); border: 0; }
+  #ratingSettings { margin: 22px 0 14px; padding-top: 18px; border-top: 1px solid var(--line); font-family: "Segoe UI", system-ui, sans-serif; }
+  #ratingSettings .zeile { margin-bottom: 10px; font-family: Georgia, "Times New Roman", serif; }
+  #rating .gew { display: grid; grid-template-columns: 1fr 76px 14px; align-items: center; gap: 8px; padding: 3px 0; font-size: 14px; color: var(--text); text-align: left; }
+  #rating .gew input { width: 100%; margin: 0; padding: 4px 8px; text-align: right; }
+  #rating .gew span:last-child { color: var(--muted); }
+  #rating .hinweis { margin: 10px 0; font-size: 12px; line-height: 1.4; color: var(--muted); text-align: left; }
+  #rating .hinweis.fehler { color: var(--danger); } #rating .hinweis.fehler:empty { display: none; }
+  #rating .bar { justify-content: center; flex-wrap: nowrap; margin: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+  #rating form { position: relative; }
+  #ratingRemove { position: absolute; right: 10px; bottom: 10px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
+           background: none; color: var(--danger); font-size: 15px; line-height: 1; font-family: "Segoe UI", system-ui, sans-serif; }
+  #ratingRemove:hover { background: color-mix(in srgb, var(--danger) 22%, transparent); border: 0; }
+  /* "Topfilm" / "Topserie": 3 Sekunden, blendet aus */
+  #top { position: fixed; inset: 0; z-index: 201; display: grid; place-items: center; pointer-events: none;
+           font: 400 clamp(44px, 11vw, 120px)/1 Georgia, "Times New Roman", serif; letter-spacing: .14em; text-transform: uppercase;
+           color: var(--text); text-shadow: 0 0 22px rgba(236, 232, 220, .45), 0 4px 18px #000; animation: top 3s ease forwards; }
+  @keyframes top { 0% { opacity: 0; transform: scale(.82); } 8% { opacity: 1; transform: scale(1); } 60% { opacity: 1; } 100% { opacity: 0; transform: scale(1.04); } }
+  /* Zufallsgenerator: Würfel im Header, Walze wie am Spielautomaten, dann der Titel bildschirmfüllend */
+  #plus { line-height: 0; padding: 1px; border-radius: 6px; }
+  #plus svg { transition: transform .25s ease; }
+  #plus:hover svg { transform: rotate(90deg) scale(1.1); }
+  /* Merkliste: Notizblock mit "To-do" */
+  #merk { line-height: 0; padding: 2px; border-radius: 6px; }
+  #merk svg { transition: transform .25s ease; }
+  #merk:hover svg { transform: rotate(-4deg) scale(1.08); }
+  label.check { display: flex; align-items: center; gap: 9px; margin: 14px 0 0; font-size: 14px; color: var(--text); cursor: pointer; }
+  label.check input { width: 17px; height: 17px; margin: 0; padding: 0; accent-color: var(--text); }
+  /* Haken auf der Merkliste: wird beim Überfahren grün und ein Viertel größer */
+  button.seen { padding: 4px; border: 0; background: none; color: var(--muted); line-height: 0; transition: transform .15s ease, color .15s ease; }
+  button.seen:hover, button.seen:focus-visible { color: #2fb457; transform: scale(1.25); border: 0; }
+  .tag { display: inline-block; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--muted); }
+  #wuerfel { padding: 3px; border: 0; background: none; color: var(--muted); line-height: 0; border-radius: 6px; }
+  #wuerfel:hover, #wuerfel:focus-visible { color: var(--text); border: 0; }
+  #wuerfel svg { transition: transform .35s ease; }
+  #wuerfel:hover svg { transform: rotate(24deg) scale(1.12); }
+  #zufall { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; overflow: hidden; text-align: center;
+            background: radial-gradient(ellipse at center, #2b2b2b 0%, #0c0c0c 62%, #000 100%);
+            color: #ece8dc; font-family: Georgia, "Times New Roman", serif; }
+  #zufall .zu { position: absolute; top: 18px; right: 22px; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%;
+            background: none; color: var(--muted); font: 20px/1 "Segoe UI", system-ui, sans-serif; }
+  #zufall .zu:hover { color: var(--text); background: var(--line); border: 0; }
+  .automat { width: min(780px, 88vw); padding: 26px 30px 30px; border: 2px solid #ece8dc; outline: 1px solid #ece8dc; outline-offset: 6px; background: #0e0e0e; }
+  .automat .kopf { font-size: 13px; letter-spacing: .32em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+  .automat .fenster { position: relative; height: 216px; overflow: hidden;
+            -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); }
+  .automat .fenster::before, .automat .fenster::after { content: ""; position: absolute; left: 0; right: 0; height: 1px; background: rgba(236, 232, 220, .55); z-index: 1; }
+  .automat .fenster::before { top: 72px; } .automat .fenster::after { top: 144px; }
+  .automat .walze > div { height: 72px; line-height: 72px; padding: 0 18px; font-size: clamp(19px, 3.3vw, 33px); letter-spacing: .06em;
+            text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .automat .frage { font-size: clamp(18px, 2.4vw, 26px); font-style: italic; margin: 6px 0 20px; }
+  .genrewahl { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .genrewahl button { position: relative; padding: 8px 14px; border: 1px solid rgba(236, 232, 220, .45); border-radius: 0; background: none; color: #ece8dc;
+            font: 13px/1.2 Georgia, "Times New Roman", serif; letter-spacing: .14em; text-transform: uppercase; }
+  .genrewahl button[data-g]:hover, .genrewahl button[data-g]:focus-visible { border-color: #ece8dc; background: rgba(236, 232, 220, .12); }
+  .genrewahl button[aria-pressed="true"], .genrewahl button[aria-pressed="true"]:hover { background: #ece8dc; color: #0b0b0b; border-color: #ece8dc; }
+  /* Anzahl als Hinweis: erscheint erst nach einer Sekunde über dem Knopf */
+  .genrewahl button[data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 7px); transform: translateX(-50%);
+            padding: 4px 9px; white-space: nowrap; background: #ece8dc; color: #0b0b0b; font: 12px/1.2 "Segoe UI", system-ui, sans-serif;
+            letter-spacing: 0; text-transform: none; opacity: 0; pointer-events: none; z-index: 2; }
+  .genrewahl button[data-tip]:hover::after { opacity: 1; transition: opacity .2s ease 1s; }
+  .genrewahl .startzeile { flex: 0 0 100%; margin-top: 14px; }
+  .genrewahl .start { min-width: min(260px, 100%); padding: 11px 16px; background: #ece8dc; color: #0b0b0b; border-color: #ece8dc; font-weight: 700; letter-spacing: .3em; }
+  .genrewahl .start:hover { background: #fff; }
+  .ergebnis { position: relative; z-index: 1; width: 100%; padding: 0 5vw; }
+  /* Plakat des gezogenen Titels: mittig hinter der Schrift, halb durchsichtig */
+  #zufall .plakat { position: absolute; inset: 0; margin: auto; height: 88vh; max-width: 92vw; object-fit: contain; opacity: 0;
+            transition: opacity .8s ease; pointer-events: none; }
+  #zufall .plakat.da { opacity: .5; }
+  .ergebnis .heute { font-size: clamp(22px, 3.3vw, 42px); letter-spacing: .3em; text-transform: uppercase; color: #e6e0cf; margin-bottom: 3.5vh;
+            text-shadow: 0 2px 10px #000, 0 0 3px #000; }
+  .ergebnis .titel { display: block; font-size: clamp(44px, 9.6vw, 150px); line-height: 1.05; letter-spacing: .04em; text-transform: uppercase;
+            color: #f6f3ea; text-decoration: none; animation: puls 1.7s ease-in-out infinite; }
+  .ergebnis .titel.lang { font-size: clamp(32px, 6.2vw, 92px); }
+  .ergebnis .meta { margin-top: 4vh; font: 15px "Segoe UI", system-ui, sans-serif; color: #d2cdbf; letter-spacing: .04em; text-shadow: 0 1px 6px #000, 0 0 2px #000; }
+  .ergebnis .bar { justify-content: center; margin: 3vh 0 0; font-family: "Segoe UI", system-ui, sans-serif; }
+  /* der dunkle Schatten hält die Schrift auch vor einem hellen Plakat lesbar */
+  @keyframes puls { 0%, 100% { transform: scale(1); text-shadow: 0 3px 14px #000, 0 0 4px #000, 0 0 18px rgba(236, 232, 220, .22); }
+                    50% { transform: scale(1.06); text-shadow: 0 3px 14px #000, 0 0 4px #000, 0 0 46px rgba(236, 232, 220, .7); } }
+  @media (prefers-reduced-motion: reduce) { .ergebnis .titel { animation: none; } #wuerfel:hover svg { transform: none; } }
+  #konfetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 200; pointer-events: none; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  /* Plakat-Vorschau neben dem Mauszeiger */
+  #cover { position: fixed; z-index: 50; pointer-events: none; width: 190px; border: 1px solid var(--line); border-radius: 8px;
+           overflow: hidden; background: #000; box-shadow: 0 12px 34px rgba(0, 0, 0, .7); }
+  #cover img { display: block; width: 100%; }
+  .titelzelle { display: flex; align-items: flex-start; gap: 12px; }
+  .coverIcon { flex: none; display: grid; place-items: center; width: 18px; height: 22px; color: var(--muted); opacity: .6; cursor: default; }
+  .coverIcon:hover { color: var(--text); opacity: 1; }
+  .coverIcon.leer { visibility: hidden; }
+  th:first-child { padding-left: 44px; }   /* Überschrift bündig mit dem Titeltext */
+  .trailer { position: relative; max-width: 560px; aspect-ratio: 16 / 9; margin: 0 0 18px; border-radius: 8px;
+             overflow: hidden; background: #000; border: 1px solid var(--line); }
+  .trailer img, .trailer iframe { width: 100%; height: 100%; object-fit: cover; border: 0; display: block; }
+  .trailer button { position: absolute; inset: 0; width: 100%; border: 0; border-radius: 0; background: rgba(0, 0, 0, .25); }
+  .trailer button span { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+             background: rgba(12, 12, 12, .8); border: 2px solid var(--text); color: var(--text); font-size: 24px; padding-left: 4px; }
+  .trailer button:hover { background: rgba(0, 0, 0, .1); }
+  .close { position: absolute; top: 12px; right: 14px; width: 32px; height: 32px; display: grid; place-items: center;
+           border-radius: 50%; color: var(--muted); text-decoration: none; font-size: 18px; }
+  /* Kopf der Detailansicht: der Bearbeiten-Stift steht 0,1 cm hinter dem Titel */
+  .kopfzeile { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 0; padding-right: 36px; }
+  .kopfzeile .stift { margin-left: 0.1cm; display: inline-flex; padding: 4px; color: var(--muted); }
+  .kopfzeile .stift:hover { color: var(--text); }
+  .close:hover { color: var(--text); background: var(--line); }
+  /* Plakat in der Detailansicht: rechts oben, der Inhalt läuft links daran vorbei */
+  .detailcover { float: right; width: 190px; margin: 2px 40px 16px 28px; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+  @media (max-width: 620px) { .detailcover { width: 104px; margin: 2px 34px 12px 14px; } }
+  .facts { display: flex; gap: 28px; flex-wrap: wrap; align-items: center; margin: 4px 0 18px; }
+  .facts div > span:first-child { display: block; font-size: 12px; color: var(--muted); }   /* nur die Beschriftung */
+  /* Ganze Handlung, bei langen Texten im Kasten scrollbar */
+  .plot { white-space: pre-wrap; max-height: 340px; overflow-y: auto; padding-right: 12px; scrollbar-width: thin; }
+  .crew { display: grid; grid-template-columns: max-content 1fr; gap: 3px 16px; margin: 0 0 18px; }
+  .crew dt { color: var(--muted); } .crew dd { margin: 0; }
+  .reihe { margin: 0 0 18px; padding-left: 20px; }
+  a.plain { color: var(--text); text-decoration: none; }
+  a.wiki { color: var(--text); text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
+  a.wiki:hover { text-decoration-style: solid; }
+  a.plain:hover { text-decoration: underline; }
+  /* Name auf der Personenseite: führt zu Wikipedia, sieht aber aus wie eine Überschrift */
+  /* Pfeil hinter einem Darsteller: schlank und zurückhaltend; erst beim Überfahren hellt er auf und bekommt einen feinen Ring */
+  a.pfeil { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 5px; vertical-align: -4px; border-radius: 50%;
+            border: 1px solid transparent; color: var(--muted); opacity: .45; text-decoration: none;
+            transition: color .18s ease, border-color .18s ease, opacity .18s ease; }
+  a.pfeil svg { transition: transform .18s ease; }
+  .mit { white-space: nowrap; }   /* Stab: Name und Pfeil bleiben zusammen */
+  .mit a.pfeil { width: 15px; height: 15px; margin: 0 -4px 0 1px; vertical-align: -2px; }   /* enger, damit das Komma nicht abrückt */
+  .cast dt { display: flex; align-items: flex-start; }   /* der Pfeil bleibt neben dem Namen, auch wenn dieser umbricht */
+  .cast dt a.pfeil { flex: none; margin-top: 1px; }
+  a.pfeil:hover { color: var(--text); opacity: 1; border-color: color-mix(in srgb, var(--text) 45%, transparent); }
+  a.pfeil:hover svg { transform: translate(1px, -1px); }
+  a.still, a.still:hover { color: inherit; text-decoration: none; }
+  .reihe.scroll { max-height: 240px; overflow-y: auto; scrollbar-width: thin; }
+  .cast dt { color: var(--text); } .cast dd { color: var(--muted); }
+  /* Besetzung mit dritter Spalte für die deutsche Stimme; die Kopfzeile benennt die Spalten */
+  .cast.syn { grid-template-columns: fit-content(30%) minmax(0, 1.25fr) minmax(0, 1fr); }
+  .cast.syn dt, .cast.syn dd { overflow-wrap: anywhere; }
+  .cast.syn .kopf { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-bottom: 2px; }
+  .cast.syn dd a.plain { color: var(--muted); }
+  .cast.syn dd a.plain:hover { color: var(--text); }
+  @media (max-width: 620px) { .cast.syn { grid-template-columns: max-content 1fr; } .cast.syn .kopf { display: none; } .cast.syn .stimme { grid-column: 2; margin-bottom: 6px; } .cast.syn .stimme:empty { display: none; } }
+  form .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  label { display: block; font-size: 13px; color: var(--muted); }
+  label input, label select { width: 100%; margin-top: 3px; }
+  /* Selten gebrauchte Felder der Eingabemaske: eingeklappt, ein Klick auf die Überschrift öffnet sie */
+  .klapp { margin-bottom: 12px; }
+  .klapp summary { font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
+  .klapp summary:hover { color: var(--text); }
+  .klapp > input { width: 100%; margin-top: 3px; }
+  .klapp summary span { color: var(--text); }
+  .nebengenres { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 8px; }
+  .nebengenres label.check { margin: 0; font-size: 13px; }
+  .nebengenres label.check:has(:disabled) { opacity: .4; cursor: default; }
+  .hits { margin: 0 0 16px; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .hits li { padding: 10px 14px; border-bottom: 1px solid var(--line); cursor: pointer; background: var(--panel); }
+  .hits li:last-child { border-bottom: 0; }
+  .hits li:hover { background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+  .msg { margin: 0 0 14px; }
+
+  /* ---------- Willkommensseite im Stil eines Stummfilm-Zwischentitels ---------- */
+  #intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden;
+           background: radial-gradient(ellipse at center, #2b2b2b 0%, #0c0c0c 62%, #000 100%);
+           color: #ece8dc; font-family: Georgia, "Times New Roman", serif; text-align: center; }
+  #intro .karte { position: relative; padding: 34px 44px 30px; margin: 16px; border: 2px solid #ece8dc;
+           outline: 1px solid #ece8dc; outline-offset: 6px; animation: flimmern 2.3s steps(1) infinite; }
+  #intro button { display: block; margin: 0 auto; padding: 0; border: 0; background: none; cursor: pointer; }
+  #intro button:focus-visible { outline: 2px dashed #ece8dc; outline-offset: 8px; }
+  #intro svg { display: block; width: min(300px, 62vw); height: auto; overflow: visible; }
+  #intro .arm { transform-origin: 36px 80px; transform: rotate(-22deg); transition: transform .3s; }
+  #intro button:hover .arm, #intro button:focus-visible .arm { animation: wippen 1.1s ease-in-out infinite; }
+  #intro.zu .arm { animation: none !important; transform: rotate(0deg); transition: transform .11s cubic-bezier(.7, 0, 1, .5); }
+  #intro.zu svg { animation: schlag .28s .11s; }
+  /* Filmkorn und Laufstreifen */
+  #intro::before, #intro::after { z-index: 2; }
+  #intro::before { content: ""; position: absolute; inset: -100px; pointer-events: none; opacity: .22;
+           background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+           animation: korn .45s steps(5) infinite; }
+  #intro::after { content: ""; position: absolute; top: 0; bottom: 0; left: 30%; width: 1px; pointer-events: none;
+           background: rgba(236, 232, 220, .35); animation: kratzer 5s steps(9) infinite; }
+  #blende { position: fixed; inset: 0; z-index: 101; background: #000; opacity: 0; pointer-events: none; transition: opacity .55s; }
+  #blende.an { opacity: 1; }
+  @keyframes wippen { 0%, 100% { transform: rotate(-22deg); } 50% { transform: rotate(-29deg); } }
+  @keyframes schlag { 0% { transform: translateY(0); } 30% { transform: translateY(5px) rotate(.6deg); } 60% { transform: translateY(-2px); } 100% { transform: none; } }
+  @keyframes flimmern { 0%, 100% { opacity: 1; } 7% { opacity: .9; } 9% { opacity: 1; } 43% { opacity: .94; } 45% { opacity: .86; } 47% { opacity: 1; } 81% { opacity: .93; } 83% { opacity: 1; } }
+  @keyframes korn { 0% { transform: translate(0, 0); } 20% { transform: translate(-40px, 25px); } 40% { transform: translate(30px, -45px); } 60% { transform: translate(-25px, -30px); } 80% { transform: translate(45px, 40px); } 100% { transform: translate(0, 0); } }
+  @keyframes kratzer { 0% { left: 30%; opacity: 0; } 11% { left: 71%; opacity: 1; } 22% { left: 68%; opacity: 0; } 55% { left: 18%; opacity: .8; } 66% { opacity: 0; } 100% { left: 44%; opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    #intro .karte, #intro::before, #intro::after, #intro button:hover .arm { animation: none; }
+  }
+</style>
+<link rel="stylesheet" href="mobile.css?v=1a980f3a9b">
+</head>
+<body>
+<div id="intro">
+  <div class="karte">
+    <button type="button" aria-label="Klappe schlagen und zur Übersicht">
+      <svg viewBox="0 -62 320 306" aria-hidden="true">
+        <defs>
+          <pattern id="streifenA" width="46" height="28" patternUnits="userSpaceOnUse" patternTransform="skewX(-30)"><rect width="23" height="28" fill="#ece8dc"/></pattern>
+          <pattern id="streifenB" width="46" height="28" patternUnits="userSpaceOnUse" patternTransform="skewX(30)"><rect width="23" height="28" fill="#ece8dc"/></pattern>
+        </defs>
+        <g class="arm">
+          <rect x="30" y="52" width="260" height="28" fill="#0b0b0b"/>
+          <rect x="30" y="52" width="260" height="28" fill="url(#streifenA)"/>
+          <rect x="30" y="52" width="260" height="28" fill="none" stroke="#ece8dc" stroke-width="3"/>
+        </g>
+        <rect x="30" y="82" width="260" height="28" fill="#0b0b0b"/>
+        <rect x="30" y="82" width="260" height="28" fill="url(#streifenB)"/>
+        <rect x="30" y="82" width="260" height="28" fill="none" stroke="#ece8dc" stroke-width="3"/>
+        <rect x="30" y="110" width="260" height="128" fill="#0b0b0b" stroke="#ece8dc" stroke-width="3"/>
+        <circle cx="38" cy="81" r="6" fill="#0b0b0b" stroke="#ece8dc" stroke-width="3"/>
+        <g stroke="#ece8dc" stroke-width="1.5" opacity=".8">
+          <line x1="30" y1="154" x2="290" y2="154"/><line x1="30" y1="196" x2="290" y2="196"/><line x1="160" y1="154" x2="160" y2="238"/>
+        </g>
+        <g fill="#ece8dc" font-family="Georgia, serif">
+          <text x="42" y="128" font-size="10" letter-spacing="2">TITEL</text>
+          <text x="42" y="147" font-size="17" font-style="italic">Sendungen</text>
+          <text x="42" y="170" font-size="10" letter-spacing="2">SZENE</text>
+          <text x="42" y="189" font-size="17" font-style="italic">CLXXXVII</text>
+          <text x="172" y="170" font-size="10" letter-spacing="2">KLAPPE</text>
+          <text x="172" y="189" font-size="17" font-style="italic">VI</text>
+          <text x="42" y="212" font-size="10" letter-spacing="2">REGIE</text>
+          <text x="42" y="230" font-size="17" font-style="italic">S. Gaminghill</text>
+          <text x="172" y="212" font-size="10" letter-spacing="2">ANNO</text>
+          <text x="172" y="230" font-size="17" font-style="italic" id="anno"></text>
+        </g>
+      </svg>
+    </button>
+  </div>
+</div>
+<div id="blende"></div>
+<div id="cover" hidden><img alt=""></div>
+<div id="zufall" hidden></div>
+<dialog id="rating">
+  <form>
+    <div class="zeile">Bewertung</div>
+    <h2 id="ratingTitle"></h2>
+    <div class="kreis" id="ratingKreis"><output id="ratingTotal"></output></div>
+    <div id="ratingRows"></div>
+    <label class="retro"><input type="checkbox" id="ratingRetro"> Retrobonus <span id="ratingRetroInfo"></span></label>
+    <div class="bar">
+      <button class="primary">Speichern</button>
+      <button type="button" id="ratingCancel">Abbrechen</button>
+    </div>
+    <button type="button" id="ratingSetup" title="Gewichtung einstellen" aria-label="Gewichtung einstellen" aria-expanded="false">⚙</button>
+    <button type="button" id="ratingRemove" title="Bewertung entfernen" aria-label="Bewertung entfernen">✕</button>
+    <div id="ratingSettings" hidden>
+      <div class="zeile">Gewichtung</div>
+      <div id="ratingWeights"></div>
+      <label class="gew"><span>Retrobonus</span><input type="number" id="ratingBonus" min="0" max="100" step="0.05" inputmode="decimal"><span>%</span></label>
+      <p class="hinweis">Die Gewichte geben an, wie stark ein Kriterium in die Gesamtwertung eingeht. Eine Änderung rechnet alle nach Einzelpunkten vergebenen Wertungen neu aus; ältere Wertungen ohne Einzelpunkte bleiben, wie sie sind.</p>
+      <p class="hinweis fehler" id="ratingSettingsError"></p>
+      <button type="button" id="ratingSettingsSave">Übernehmen</button>
+    </div>
+  </form>
+</dialog>
+<header><div>
+  <a class="brand" href="#/" aria-label="Filmdatenbank – zur Übersicht">
+    <span class="strip"><svg viewBox="0 0 216 14" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <pattern id="filmbild" width="18" height="14" patternUnits="userSpaceOnUse">
+          <rect width="18" height="14" fill="#191919"/>
+          <rect x="2" y="3.6" width="14" height="6.8" rx="1" fill="#4a473f"/>
+          <rect x="2.6" y="0.9" width="2.6" height="1.7" rx=".5" fill="#ece8dc"/><rect x="8" y="0.9" width="2.6" height="1.7" rx=".5" fill="#ece8dc"/><rect x="13.4" y="0.9" width="2.6" height="1.7" rx=".5" fill="#ece8dc"/>
+          <rect x="2.6" y="11.4" width="2.6" height="1.7" rx=".5" fill="#ece8dc"/><rect x="8" y="11.4" width="2.6" height="1.7" rx=".5" fill="#ece8dc"/><rect x="13.4" y="11.4" width="2.6" height="1.7" rx=".5" fill="#ece8dc"/>
+        </pattern>
+        <linearGradient id="filmglanz" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+          <stop offset="1" stop-color="#000" stop-opacity=".45"/>
+        </linearGradient>
+      </defs>
+      <rect width="216" height="14" fill="url(#filmbild)"/><rect width="216" height="14" fill="url(#filmglanz)"/>
+    </svg><span class="spruch">Alles ist eine Sendung</span></span>
+    <svg class="reel" viewBox="0 0 48 48" aria-hidden="true">
+      <defs>
+        <radialGradient id="rolle" cx="34%" cy="28%" r="80%">
+          <stop offset="0" stop-color="#fbf9f2"/><stop offset=".45" stop-color="#c9c4b6"/><stop offset="1" stop-color="#6f6b62"/>
+        </radialGradient>
+        <radialGradient id="nabe" cx="38%" cy="32%" r="75%">
+          <stop offset="0" stop-color="#8d897f"/><stop offset="1" stop-color="#2a2927"/>
+        </radialGradient>
+        <linearGradient id="glanz" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <circle cx="24" cy="25.2" r="22" fill="#3d3b36"/>
+      <g class="spin">
+        <circle cx="24" cy="24" r="22" fill="url(#rolle)" stroke="#2b2a27" stroke-width="1"/>
+        <circle cx="24" cy="24" r="19.4" fill="none" stroke="#000" stroke-opacity=".18" stroke-width=".8"/>
+        <g fill="#131313" stroke="#000" stroke-opacity=".5" stroke-width=".6"><circle cx='24.0' cy='12.5' r='4.6'/><circle cx='34.9' cy='20.4' r='4.6'/><circle cx='30.8' cy='33.3' r='4.6'/><circle cx='17.2' cy='33.3' r='4.6'/><circle cx='13.1' cy='20.4' r='4.6'/></g>
+        <circle cx="24" cy="24" r="4.2" fill="url(#nabe)" stroke="#1c1b19" stroke-width=".7"/>
+        <circle cx="24" cy="24" r="1.3" fill="#111"/>
+      </g>
+      <circle cx="24" cy="24" r="21.5" fill="url(#glanz)" pointer-events="none"/>
+    </svg>
+  </a>
+  <button type="button" id="wuerfel" title="Was läuft heute? Zufällige Sendung ziehen" aria-label="Zufällige Sendung ziehen">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g transform="rotate(-9 12 12)">
+        <rect x="3.6" y="3.6" width="16.8" height="16.8" rx="3.6"/>
+        <path d="M9.5 9.4a2.6 2.6 0 1 1 3.8 2.3c-.9.5-1.3 1-1.3 1.9"/>
+        <circle cx="12" cy="16.7" r=".55" fill="currentColor"/>
+      </g>
+    </svg>
+  </button>
+  <a href="#/merkliste" data-nav="merkliste" id="merk" title="Merkliste – noch nicht gesehen" aria-label="Merkliste">
+    <svg viewBox="0 0 40 28" width="33" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="2" y="5.5" width="36" height="20.5" rx="2.6"/>
+      <path d="M9 2.4v6M15 2.4v6M21 2.4v6M27 2.4v6M33 2.4v6"/>
+      <text x="20" y="20.6" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.6" font-weight="700" letter-spacing=".4" fill="currentColor" stroke="none">TO-DO</text>
+    </svg>
+  </a>
+  <a href="#/neu" data-nav="neu" id="plus" title="Füge eine neue Sendung hinzu" aria-label="Neue Sendung hinzufügen"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></a>
+  <nav class="zeile2" aria-label="Filter">
+  <span class="wahl"><select id="genre" aria-label="Nach Genre filtern"></select><button type="button" id="genreX" hidden title="Auswahl löschen" aria-label="Genre-Auswahl löschen">×</button></span>
+  <select id="ansicht" aria-label="Nach Art der Sendung filtern">
+    <option value="" hidden>Art der Sendung</option>
+    <option value="alle">Alle</option>
+    <option value="filme">Filme</option>
+    <option value="serien">Serien</option>
+  </select>
+  </nav>
+</div></header>
+<main id="app"></main>
+
+<script src="mobile.js?v=1a980f3a9b"></script>
+<script>
+const app = document.getElementById('app');
+let titles = [];
+let sort = { key: 'titel', dir: 1 };
+let filter = '';
+let genreFilter = '';   // im Header gewähltes Genre, leer = alle
+const GENRES = ['Abenteuer', 'Action', 'Animation', 'Biografie', 'Dokumentation', 'Drama', 'Familie', 'Fantasy', 'Historie', 'Horror', 'Katastrophe', 'Komödie', 'Krieg', 'Krimi', 'Musik', 'Mystery', 'Romanze', 'Science-Fiction', 'Sport', 'Superhelden', 'Thriller', 'Western'];
+const genresOf = t => (t.genre || '').split(',').map(g => g.trim()).filter(Boolean);
+let lastList = '#/';   // Liste, aus der die Detailansicht geöffnet wurde
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dash = v => (v === null || v === undefined || v === '') ? '–' : esc(v);
+const fskBadge = v => (v === null || v === undefined) ? '–' : `<span class="fsk fsk${esc(v)}">${esc(v)}</span>`;
+// Farbe zur Punktzahl: 100 grün, ab 80 allmählich gelb (am gelbsten bei 65-60),
+// darunter rot und immer dunkler, ab 25 braun
+const SCORE_STOPS = [[0, [66, 42, 16]], [25, [92, 58, 22]], [26, [112, 16, 16]], [42, [198, 44, 34]], [50, [212, 108, 20]],
+                     [60, [212, 168, 12]], [65, [212, 168, 12]], [80, [64, 164, 58]], [100, [28, 158, 70]]];
+function scoreColor(value) {
+  const i = Math.max(1, SCORE_STOPS.findIndex(([at]) => at >= value));
+  const [a, from] = SCORE_STOPS[i - 1], [b, to] = SCORE_STOPS[i];
+  const f = (value - a) / (b - a);
+  return `rgb(${from.map((c, k) => Math.round(c + (to[k] - c) * f)).join(', ')})`;
+}
+// extra: zusätzliche Klassen/Attribute, z. B. ' data-season="2"'
+const scoreButton = (value, cls = '', extra = '') => value == null
+  ? `<button type="button" class="score none ${cls}"${extra} aria-label="Bewertung vergeben">no<br>rating</button>`
+  : `<button type="button" class="score ${cls}"${extra} style="background:${scoreColor(value)}" aria-label="Bewertung ${value} von 100 ändern">${value}</button>`;
+const scoreBadge = (t, big) => scoreButton(t.bewertung, big ? 'big' : '');
+// Serien mit bekannter Staffelzahl werden je Staffel bewertet; die Gesamtzahl ist deren Mittelwert
+const hasSeasons = t => t.typ === 'serie' && t.staffeln >= 1;
+function seasonRatings(t) {
+  try { return JSON.parse(t.staffelbewertungen || '{}'); } catch { return {}; }
+}
+// Serien zeigen statt der Lauflänge die Anzahl der Staffeln
+const seasons = v => v ? `${esc(v)} ${v === 1 ? 'Staffel' : 'Staffeln'}` : '–';
+const runtime = v => v ? `${esc(v)} min` : '–';
+
+async function api(path, options) {
+  const res = await mobileFetch(path, options);   // Film-Db-mobile: server.py im Worker
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.fehler || 'Fehler ' + res.status);
+  return data;
+}
+const send = (method, path, body) => api(path, {
+  method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+});
+async function load() { [titles, ratingCfg] = await Promise.all([api('/api/titel'), api('/api/einstellungen')]); fillGenres(); }
+// Kleines Fenster zur Eingabe der Bewertung; ab 90 Punkten fliegt Konfetti
+// Bewertung nach Einzelpunkten. ratingCfg kommt vom Server: Kriterien, ihre Gewichte und der Retrobonus (in Prozent).
+let ratingCfg = { kriterien: [], gewichte: {}, retrobonus: 0 };
+const partScores = t => { try { return JSON.parse(t.wertung || '{}'); } catch { return {}; } };
+// Gesamtwertung: gewichtetes Mittel der Einzelpunkte, mit Retrobonus um dessen Prozentsatz erhöht, höchstens 100
+function totalScore(scores, retro) {
+  const keys = ratingCfg.kriterien.map(([key]) => key), sum = keys.reduce((n, key) => n + ratingCfg.gewichte[key], 0);
+  let mean = sum > 0 ? keys.reduce((n, key) => n + scores[key] * ratingCfg.gewichte[key], 0) / sum
+    : keys.reduce((n, key) => n + scores[key], 0) / keys.length;
+  if (retro) mean *= 1 + ratingCfg.retrobonus / 100;
+  return Math.min(100, Math.max(0, Math.round(mean)));
+}
+const percent = n => String(n).replace('.', ',');
+
+function openRating(t, season) {
+  // season: Nummer der Staffel, sonst gilt die Bewertung dem ganzen Titel
+  const current = season ? seasonRatings(t)[season] ?? null : t.bewertung;
+  const slot = String(season || 0), stored = partScores(t)[slot];
+  return new Promise(resolve => {
+    const dlg = document.getElementById('rating'), kreis = document.getElementById('ratingKreis'), total = document.getElementById('ratingTotal'),
+      rows = document.getElementById('ratingRows'), retro = document.getElementById('ratingRetro'), remove = document.getElementById('ratingRemove'),
+      setup = document.getElementById('ratingSetup'), settings = document.getElementById('ratingSettings');
+    let settingsChanged = false;
+    document.getElementById('ratingTitle').textContent = season ? `${t.titel} – Staffel ${season}` : t.titel;
+    // Regler: gespeicherte Einzelpunkte; ohne solche stehen alle auf 0 – auch bei einer älteren Wertung ohne Einzelpunkte
+    rows.innerHTML = ratingCfg.kriterien.map(([key, label]) => {
+      const value = stored?.[key] ?? 0;
+      return `<label class="krit"><span>${esc(label)}</span><input type="range" min="0" max="100" step="1" data-k="${key}" value="${value}"><output>${value}</output></label>`;
+    }).join('');
+    retro.checked = !!stored?.retro;
+    remove.hidden = current == null;
+    const sliders = [...rows.querySelectorAll('input')];
+    const scores = () => Object.fromEntries(sliders.map(r => [r.dataset.k, Number(r.value)]));
+    const show = () => {
+      const value = totalScore(scores(), retro.checked);
+      sliders.forEach(r => r.nextElementSibling.textContent = r.value);
+      total.textContent = value;
+      kreis.style.background = scoreColor(value);
+      document.getElementById('ratingRetroInfo').textContent = `(+${percent(ratingCfg.retrobonus)} %)`;
+    };
+    rows.oninput = retro.onchange = show;
+
+    // Gewichtung einstellen: klappt unter den Knöpfen auf
+    const weights = document.getElementById('ratingWeights'), bonus = document.getElementById('ratingBonus'), error = document.getElementById('ratingSettingsError');
+    const fillSettings = () => {
+      weights.innerHTML = ratingCfg.kriterien.map(([key, label]) =>
+        `<label class="gew"><span>${esc(label)}</span><input type="number" min="0" max="1000" step="1" inputmode="decimal" data-k="${key}" value="${ratingCfg.gewichte[key]}"><span>%</span></label>`).join('');
+      bonus.value = ratingCfg.retrobonus;
+      error.textContent = '';
+    };
+    settings.hidden = true;
+    setup.setAttribute('aria-expanded', 'false');
+    setup.onclick = () => {
+      settings.hidden = !settings.hidden;
+      setup.setAttribute('aria-expanded', String(!settings.hidden));
+      if (!settings.hidden) fillSettings();
+    };
+    document.getElementById('ratingSettingsSave').onclick = async () => {
+      try {
+        ratingCfg = await send('PUT', '/api/einstellungen', {
+          gewichte: Object.fromEntries([...weights.querySelectorAll('input')].map(i => [i.dataset.k, Number(i.value.replace(',', '.'))])),
+          retrobonus: Number(bonus.value.replace(',', '.')),
+        });
+        settingsChanged = true;
+        settings.hidden = true;
+        setup.setAttribute('aria-expanded', 'false');
+        show();
+      } catch (err) { error.textContent = err.message; }
+    };
+
+    const finish = async action => {   // 'save', 'remove' oder undefined = abbrechen
+      dlg.close();
+      if (action) {
+        const parts = partScores(t), value = action === 'save' ? totalScore(scores(), retro.checked) : null;
+        if (action === 'save') parts[slot] = { ...scores(), retro: retro.checked ? 1 : 0 }; else delete parts[slot];
+        const change = { bewertung: value, wertung: JSON.stringify(parts) };
+        if (season) {
+          const all = seasonRatings(t);
+          if (value === null) delete all[season]; else all[season] = value;
+          change.staffelbewertungen = JSON.stringify(all);
+          // letzte Staffelbewertung entfernt: auch keine Gesamtbewertung mehr
+          change.bewertung = Object.keys(all).length ? t.bewertung : null;
+        }
+        await send('PUT', '/api/titel/' + t.id, { ...t, ...change });
+        await load();
+        if (value !== null && value >= 90 && value !== current) celebrate(season ? 'staffel' : t.typ);
+      } else if (settingsChanged) await load();   // neue Gewichte haben vorhandene Wertungen verändert
+      resolve();
+    };
+    dlg.querySelector('form').onsubmit = e => { e.preventDefault(); finish('save'); };
+    remove.onclick = () => finish('remove');
+    document.getElementById('ratingCancel').onclick = () => finish();
+    dlg.oncancel = e => { e.preventDefault(); finish(); };          // Esc
+    dlg.onclick = e => { if (e.target === dlg) finish(); };         // Klick neben das Fenster
+    dlg.showModal();
+    show();
+    sliders[0]?.focus();
+  });
+}
+
+// Ab 90 Punkten: Konfetti und drei Sekunden lang "Topfilm" bzw. "Topserie"
+function celebrate(typ) {
+  document.getElementById('top')?.remove();
+  const banner = document.createElement('div');
+  banner.id = 'top';
+  banner.textContent = { serie: 'Topserie', staffel: 'Topstaffel' }[typ] || 'Topfilm';
+  document.body.append(banner);
+  setTimeout(() => banner.remove(), 3000);
+  confetti();
+}
+
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const canvas = document.createElement('canvas');
+  canvas.id = 'konfetti';
+  document.body.append(canvas);
+  const ctx = canvas.getContext('2d'), w = canvas.width = innerWidth, h = canvas.height = innerHeight;
+  const colors = ['#f5b942', '#ece8dc', '#ffffff', '#1c9e46', '#d4a80c', '#c62c22'];
+  const bits = Array.from({ length: 170 }, () => {
+    const angle = -Math.PI / 2 + (Math.random() - .5) * 2.2, speed = 7 + Math.random() * 12;
+    return { x: w / 2, y: h * .55, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, size: 5 + Math.random() * 6,
+             spin: Math.random() * 6.3, turn: (Math.random() - .5) * .4, color: colors[Math.floor(Math.random() * colors.length)] };
+  });
+  const start = performance.now();
+  (function frame(now) {
+    const age = now - start;
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalAlpha = Math.max(0, Math.min(1, (3200 - age) / 800));
+    for (const p of bits) {
+      p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.spin += p.turn;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.spin);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+      ctx.restore();
+    }
+    if (age < 3200) requestAnimationFrame(frame); else canvas.remove();
+  })(start);
+}
+
+// ---------- Ansichten ----------
+
+// Personen eines Eintrags, die zum Filtertext passen, z. B. "Regie: Quentin Tarantino"
+// Suchtext und Durchsuchtes angleichen, damit kleine Schreibabweichungen nicht stören: Groß-/Kleinschreibung,
+// Akzente und Umlaute ("é" = "e", "ü" = "u" = "ue"), "ß" = "ss" und doppelte Buchstaben ("Russel" findet "Russell")
+// Das Angleichen ist die teuerste Arbeit beim Suchen und trifft bei jedem Tastendruck dieselben Namen: Ergebnisse merken
+const folded = new Map();
+const fold = text => {
+  text = String(text);
+  let out = folded.get(text);
+  if (out === undefined) {
+    out = text.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/([a-z])\1+/g, '$1').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
+    if (folded.size > 60000) folded.clear();
+    folded.set(text, out);
+  }
+  return out;
+};
+// Höhen von Header und Suchleiste messen: Darunter bleiben Suchleiste bzw. Spaltenköpfe beim Scrollen stehen
+function pinHeights() {
+  const bar = document.querySelector('.bar.such');
+  document.documentElement.style.setProperty('--kopf', document.querySelector('header').offsetHeight + 'px');
+  if (bar) document.documentElement.style.setProperty('--such', bar.offsetHeight + 'px');
+}
+window.addEventListener('resize', pinHeights);
+// Suchleiste: steht die Überschrift der Liste nicht mehr im Bild, klappt die Leiste zur Lupe zusammen –
+// außer sie wurde gerade über die Lupe geöffnet (sucheOffen); das gilt, bis man woandershin klickt
+let sucheOffen = false;
+function pinSearch() {
+  const bar = document.querySelector('.bar.such'), h1 = document.querySelector('#app h1');
+  const scrolled = !!bar && h1.getBoundingClientRect().bottom < document.querySelector('header').offsetHeight;
+  if (!scrolled) sucheOffen = false;
+  document.documentElement.classList.toggle('suche-zu', scrolled && !sucheOffen);
+}
+window.addEventListener('scroll', pinSearch, { passive: true });
+function personHits(t, needle) {
+  if (!needle) return [];
+  const match = names => names.split(',').map(n => n.trim()).filter(n => fold(n).includes(needle));
+  const hits = [];
+  const cast = match(t.besetzung || '');
+  if (cast.length) hits.push('Besetzung: ' + cast.join(', '));
+  const franchise = match(t.franchise || '');
+  if (franchise.length) hits.push('Franchise: ' + franchise.join(', '));
+  for (const line of (t.stab || '').split('\n')) {
+    const i = line.indexOf(':');
+    const names = match(line.slice(i + 1));
+    if (names.length) hits.push((i > 0 ? line.slice(0, i).trim() + ': ' : '') + names.join(', '));
+  }
+  // Synchronsprecher: mit dem Darsteller, den sie sprechen
+  const spoken = Object.entries(voices(t)).filter(([, voice]) => fold(voice).includes(needle));
+  if (spoken.length) hits.push('Deutsche Stimme: ' + spoken.map(([actor, voice]) => `${voice} (für ${actor})`).join(', '));
+  const genres = genresOf(t).filter(g => fold(g).includes(needle));
+  if (genres.length) hits.push('Genre: ' + genres.join(', '));
+  const series = (t.reihe || '').split('\n').filter(line => fold(line).includes(needle));
+  if (series.length) hits.push('Aus der Reihe: ' + series.join(', '));
+  if (/^\d{4}$/.test(needle) && String(t.jahr || '') === needle) hits.push('Produktionsjahr: ' + t.jahr);
+  return hits;
+}
+
+function list(typ, watch = false) {
+  // watch: die Merkliste (noch nicht gesehen). Ihre Einträge erscheinen nicht in den übrigen Listen.
+  lastList = watch ? '#/merkliste' : typ === 'film' ? '#/filme' : typ === 'serie' ? '#/serien' : '#/';
+  const label = watch ? 'Merkliste' : { film: 'Kinosendungen', serie: 'Seriensendungen' }[typ] || 'Alle Sendungen';   // ohne typ: Filme und Serien zusammen
+  app.innerHTML = `
+    <h1>${label}</h1>
+    <div class="bar such${filter ? ' gefiltert' : ''}">
+      <button type="button" class="lupe" id="lupe" title="Suche öffnen" aria-label="Suche öffnen"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+      <input class="grow" id="filter" type="search" placeholder="Suche irgendetwas" value="${esc(filter)}">
+    </div>
+    <div id="rows"></div>`;
+  pinHeights();
+  const searchBox = document.getElementById('filter');
+  document.getElementById('lupe').onclick = () => { sucheOffen = true; pinSearch(); searchBox.focus({ preventScroll: true }); };
+  searchBox.onblur = () => { sucheOffen = false; pinSearch(); };
+  searchBox.onkeydown = e => { if (e.key === 'Escape') searchBox.blur(); };
+  const draw = () => {
+    const needle = fold(filter.trim());
+    const hits = new Map();   // Treffergründe je Eintrag: einmal ermittelt, zum Filtern und für die Anzeige benutzt
+    const rows = titles
+      .filter(t => !!t.merkliste === watch && (!typ || t.typ === typ) && (!genreFilter || genresOf(t).includes(genreFilter)) &&
+        (hits.set(t.id, personHits(t, needle)), fold(t.titel).includes(needle) || hits.get(t.id).length))
+      .sort((a, b) => {
+        const x = a[sort.key], y = b[sort.key];
+        if (x == null || y == null) return (x == null) - (y == null);   // leere Werte ans Ende
+        return (typeof x === 'string' ? x.localeCompare(y, 'de') : x - y) * sort.dir
+          || a.titel.localeCompare(b.titel, 'de');   // bei Gleichstand nach Titel
+      });
+    // Kleiner Pfeil an jeder Spalte; die aktive Sortierung ist etwas kräftiger
+    const arrow = key => `<span class="sortmark${sort.key === key ? ' on' : ''}">${sort.key === key && sort.dir === 1 ? '▴' : '▾'}</span>`;
+    document.getElementById('rows').innerHTML = rows.length ? `
+      <div class="tablewrap"><table>
+        <thead><tr>
+          <th data-sort="titel">Titel${arrow('titel')}</th>
+          <th data-sort="fsk" class="num">FSK${arrow('fsk')}</th>
+          ${typ === 'serie' ? `<th data-sort="staffeln" class="num">Staffeln${arrow('staffeln')}</th>`
+                            : `<th data-sort="laufzeit" class="num">Lauflänge${arrow('laufzeit')}</th>`}
+          <th data-sort="jahr" class="num">Jahr${arrow('jahr')}</th>
+          ${watch ? '<th class="ctr" style="width:122px;cursor:default">Gesehen?</th>'
+                  : `<th data-sort="bewertung" class="ctr">Bewertung${arrow('bewertung')}</th>`}
+        </tr></thead>
+        <tbody>${rows.map(t => `
+          <tr data-id="${t.id}">
+            <td><div class="titelzelle">${t.cover === '-' ? '<span class="coverIcon leer"></span>' : COVER_ICON}<div>${esc(t.titel)}${!typ && t.typ === 'serie' ? ' <span class="muted" style="font-weight:400">· Serie</span>' : ''}${
+              needle ? hits.get(t.id).map(h => `<div class="muted" style="font-weight:400;font-size:13px">${esc(h)}</div>`).join('') : ''}</div></div></td><td class="num">${fskBadge(t.fsk)}</td><td class="num">${typ === 'serie' ? dash(t.staffeln) : t.typ === 'serie' ? seasons(t.staffeln) : runtime(t.laufzeit)}</td>
+            <td class="num">${dash(t.jahr)}</td>
+            <td class="ctr">${watch ? '<button type="button" class="seen" title="Als gesehen markieren – wandert in die Sammlung" aria-label="Als gesehen markieren"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg></button>' : scoreBadge(t)}</td>
+          </tr>`).join('')}</tbody>
+      </table></div>` : `<p class="muted">${filter || genreFilter ? 'Keine Treffer.' : watch ? 'Die Merkliste ist leer. Beim Hinzufügen „Noch nicht gesehen“ ankreuzen.' : `Noch keine ${label} eingetragen.`}</p>`;
+  };
+  draw();
+  searchBox.oninput = e => { filter = e.target.value; searchBox.parentNode.classList.toggle('gefiltert', !!filter.trim()); draw(); };
+  // Plakat-Vorschau, solange die Maus über dem Bildsymbol hinter dem Titel steht
+  const rowsBox = document.getElementById('rows');
+  rowsBox.onmouseover = e => {
+    const icon = e.target.closest('.coverIcon'), id = icon ? Number(icon.closest('tr[data-id]').dataset.id) : null;
+    if (id === coverFor) return;
+    coverFor = id;
+    coverBox.hidden = true;
+    const t = titles.find(x => x.id === id);
+    if (t) coverUrl(t).then(url => {
+      if (coverFor !== id || !url) return;
+      coverBox.firstChild.src = url;
+      coverBox.hidden = false;
+    });
+  };
+  rowsBox.onmousemove = e => {
+    const width = coverBox.offsetWidth || 190, height = coverBox.offsetHeight || 280;
+    const left = e.clientX + 28 + width > innerWidth ? e.clientX - 28 - width : e.clientX + 28;
+    coverBox.style.left = Math.max(8, left) + 'px';
+    coverBox.style.top = Math.max(8, Math.min(e.clientY - height / 2, innerHeight - height - 8)) + 'px';
+  };
+  rowsBox.onmouseleave = hideCover;
+  document.getElementById('rows').onclick = e => {
+    const seen = e.target.closest('.seen');
+    if (seen) {
+      const t = titles.find(x => x.id === Number(seen.closest('tr').dataset.id));
+      return send('PUT', '/api/titel/' + t.id, { ...t, merkliste: 0 }).then(load).then(draw);
+    }
+    const score = e.target.closest('.score');
+    if (score) {
+      const t = titles.find(x => x.id === Number(score.closest('tr').dataset.id));
+      // Serien werden je Staffel in der Detailansicht bewertet
+      if (hasSeasons(t)) return location.hash = '#/titel/' + t.id;
+      return openRating(t).then(draw);
+    }
+    const th = e.target.closest('th[data-sort]');
+    if (th) {
+      // Erster Klick: Titel aufsteigend, Bewertung mit den besten zuerst
+      sort = { key: th.dataset.sort, dir: sort.key === th.dataset.sort ? -sort.dir : th.dataset.sort === 'bewertung' ? -1 : 1 };
+      return draw();
+    }
+    const tr = e.target.closest('tr[data-id]');
+    if (tr) location.hash = '#/titel/' + tr.dataset.id;
+  };
+}
+
+function detail(id) {
+  const t = titles.find(x => x.id === id);
+  if (!t) return app.innerHTML = '<p class="muted">Titel nicht gefunden.</p>';
+  app.innerHTML = `
+    <div class="card" style="position:relative">
+      <a class="close" href="${lastList}" title="Schließen" aria-label="Schließen">✕</a>
+      <img class="detailcover" id="detailcover" alt="Plakat von ${esc(t.titel)}" hidden>
+      <h1 class="kopfzeile"><span>${esc(t.titel)}</span>${t.merkliste ? '<span class="tag" style="font-weight:400;margin-left:10px">Merkliste</span>' : ''}<a class="stift" href="#/bearbeiten/${t.id}" title="Bearbeiten" aria-label="Bearbeiten"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a1.8 1.8 0 0 1 2.5 0l1 1a1.8 1.8 0 0 1 0 2.5L8.5 19z"/><path d="M14.5 6l3.5 3.5"/></svg></a></h1>
+      <div class="facts">
+        <div><span>Art</span>${t.typ === 'film' ? 'Film' : 'Serie'}</div>
+        ${t.genre ? `<div><span>Genre</span>${esc(genresOf(t)[0])}</div>` : ''}
+        ${t.typ === 'film' ? `<div><span>Lauflänge</span>${runtime(t.laufzeit)}</div>` : `<div><span>Staffeln</span>${dash(t.staffeln)}</div>`}
+        <div><span>FSK</span>${fskBadge(t.fsk)}</div>
+        <div><span>Produktionsjahr</span>${dash(t.jahr)}</div>
+        <div id="rate"${hasSeasons(t) ? ' class="fix" title="Mittelwert der bewerteten Staffeln"' : ''}>${scoreBadge(t, true)}</div>
+      </div>
+      ${hasSeasons(t) ? `<h2 style="font-size:16px;margin:0 0 8px">Staffeln</h2><div class="staffeln" id="staffeln">${
+        Array.from({ length: t.staffeln }, (_, i) => i + 1).map(n =>
+          `<div><span>Staffel ${n}</span>${scoreButton(seasonRatings(t)[n] ?? null, '', ` data-season="${n}"`)}</div>`).join('')}</div>` : ''}
+      ${t.besetzung ? `<h2 style="font-size:16px;margin:0 0 6px">Besetzung</h2><dl class="crew cast${t.synchro ? ' syn' : ''}">${
+        t.synchro ? '<dt class="kopf">Darsteller</dt><dd class="kopf">Rolle</dd><dd class="kopf">Deutsche Stimme</dd>' : ''}${t.besetzung.split(',').filter(p => p.trim()).map(person => {
+        const [, name, role] = person.trim().match(/^(.*?)(?:\s*\((.*)\))?$/);
+        // Rollen, die reale Personen sind, führen zum Wikipedia-Artikel
+        const article = role && roleLinks(t)[role];
+        return `<dt>${personLink(name)}${wikiArrow(name)}</dt><dd>${article
+          ? `<a class="wiki" href="https://de.wikipedia.org/wiki/${encodeURIComponent(article.replace(/ /g, '_'))}" target="_blank" rel="noopener" title="Wikipedia: ${esc(article)}">${esc(role)}</a>`
+          : esc(role || '')}</dd>${t.synchro ? `<dd class="stimme">${(voices(t)[name.trim()] || '').split(' / ').filter(Boolean).map(personLink).join(' / ')}</dd>` : ''}`;
+      }).join('')}</dl>` : ''}
+      ${t.stab ? `<h2 style="font-size:16px;margin:0 0 6px">Stab</h2><dl class="crew">${t.stab.split('\n').filter(l => l.trim()).map(line => {
+        const i = line.indexOf(':');
+        const names = line.slice(i + 1).split(',').map(n => n.trim()).filter(Boolean).map(n => `<span class="mit">${personLink(n)}${wikiArrow(n)}</span>`).join(', ');
+        return `<dt>${i > 0 ? esc(line.slice(0, i).trim()) : ''}</dt><dd>${names}</dd>`;
+      }).join('')}</dl>` : ''}
+      ${t.reihe || t.franchise ? `<div id="ausReihe" hidden><h2 style="font-size:16px;margin:0 0 6px"${
+        t.franchise ? ` title="${esc(t.franchise)}"` : ''}>Aus der Reihe</h2><ul class="reihe scroll"></ul></div>` : ''}
+      <h2 style="font-size:16px;margin:0 0 6px">Handlung</h2>
+      <div class="plot">${t.handlung ? esc(t.handlung) : '<span class="muted">Keine Zusammenfassung hinterlegt.</span>'}</div>
+      ${/^https:\/\//.test(t.quelle) ? `<p class="muted" style="font-size:13px">Quelle: <a class="muted" href="${esc(t.quelle)}" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA)</p>` : ''}
+      <div id="trailer" style="margin-top:18px"></div>
+      <div class="bar" style="margin:20px 0 0">
+        <button class="danger" id="del">Löschen</button>
+        ${t.merkliste ? '<button type="button" id="seen">✓ Als gesehen markieren</button>' : ''}
+      </div>
+    </div>`;
+  // Vollständige Titelliste je Franchise nachladen; bis dahin stehen die Einträge der eigenen Sammlung da
+  // Trailer: Vorschaubild, erst der Klick lädt den YouTube-Player
+  const showTrailer = video => {
+    const box = document.getElementById('trailer');
+    if (!box || !video || !/^[\w-]{11}$/.test(video)) return;
+    box.innerHTML = `<h2 style="font-size:16px;margin:0 0 6px">Trailer</h2>
+      <div class="trailer"><img src="https://i.ytimg.com/vi/${video}/hqdefault.jpg" alt="">
+        <button type="button" aria-label="Trailer abspielen" title="Trailer abspielen"><span>▶</span></button></div>`;
+    box.querySelector('button').onclick = () => {
+      box.querySelector('.trailer').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${video}?autoplay=1"
+        title="Trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    };
+  };
+  // Plakat rechts neben Titel und Eckdaten, sobald seine Adresse da ist
+  coverUrl(t).then(url => {
+    const img = document.getElementById('detailcover');
+    if (!url || !img || location.hash !== '#/titel/' + t.id) return;
+    img.onload = () => img.hidden = false;
+    img.src = url;
+  });
+  if (t.trailer) showTrailer(t.trailer);
+  else api('/api/trailer?id=' + t.id).then(({ trailer }) => { t.trailer = trailer; showTrailer(trailer); }).catch(() => {});
+  // "Aus der Reihe": Reihe und alle Franchise-Listen zu einer einzigen, doppelfreien Liste zusammenführen
+  const seriesBox = document.getElementById('ausReihe');
+  if (seriesBox) {
+    const all = new Map();
+    const add = (title, year) => {
+      const key = titleKey(title || '');
+      if (!key || key === titleKey(t.titel)) return;
+      if (!all.has(key)) all.set(key, { title, year: Number(year) || null });
+      else if (!all.get(key).year && year) all.get(key).year = Number(year);
+    };
+    const addLines = text => (text || '').split('\n').filter(l => l.trim()).forEach(line => {
+      const { name, year } = parseSeriesLine(line);
+      add(name, year);
+    });
+    const draw = () => {
+      seriesBox.hidden = !all.size;
+      seriesBox.querySelector('ul').innerHTML = [...all.values()]
+        .sort((a, b) => (a.year || 9999) - (b.year || 9999))
+        .map(m => `<li>${seriesLink(m.year ? `${m.title} (${m.year})` : m.title, t.typ)}</li>`).join('');
+    };
+    addLines(t.reihe);
+    // Einträge der eigenen Sammlung aus demselben Franchise, auch wenn sie in den Listen fehlen
+    const own = franchiseNames(t).map(titleKey);
+    titles.filter(x => franchiseNames(x).map(titleKey).some(f => own.includes(f))).forEach(x => add(x.titel, x.jahr));
+    draw();
+    franchiseNames(t).forEach(async name => {
+      try {
+        addLines((await api('/api/franchise?name=' + encodeURIComponent(name))).mitglieder);
+        draw();
+      } catch (err) { /* gedrosselt o. ä.: die bisherige Liste bleibt stehen */ }
+    });
+  }
+  document.getElementById('rate').onclick = async e => {
+    if (!e.target.closest('.score') || hasSeasons(t)) return;
+    await openRating(t);
+    detail(id);
+  };
+  if (hasSeasons(t)) document.getElementById('staffeln').onclick = async e => {
+    const score = e.target.closest('.score[data-season]');
+    if (!score) return;
+    await openRating(t, Number(score.dataset.season));
+    detail(id);
+  };
+  if (t.merkliste) document.getElementById('seen').onclick = async () => {
+    await send('PUT', '/api/titel/' + t.id, { ...t, merkliste: 0 });
+    await load();
+    detail(id);
+  };
+  document.getElementById('del').onclick = async () => {
+    if (!confirm(`„${t.titel}“ wirklich löschen?`)) return;
+    await api('/api/titel/' + t.id, { method: 'DELETE' });
+    await load();
+    location.hash = lastList;
+  };
+}
+
+// Zeile "Titel (Jahr)" aus der Reihe: Link zum eigenen Eintrag, sonst zum Hinzufügen mit vorausgefülltem Titel
+const titleKey = v => v.toLowerCase().replace(/[^a-z0-9äöüß]+/g, '');
+const findOwn = name => titles.find(x => titleKey(x.titel) === titleKey(name));
+const parseSeriesLine = line => {
+  const [, name, year] = line.trim().match(/^(.*?)(?:\s*\((\d{4})\))?$/);
+  return { name, year };
+};
+
+const franchiseNames = t => (t.franchise || '').split(',').map(f => f.trim()).filter(Boolean);
+
+function roleLinks(t) {
+  try { return JSON.parse(t.rollenlinks || '{}'); } catch { return {}; }
+}
+// Synchronisation eines Eintrags: { Darsteller: deutsche Stimme } aus den Zeilen "Darsteller: Sprecher"
+const voiceCache = new WeakMap();   // Eintrag -> zerlegte Synchronisation (die Einträge werden bei jedem Laden neu angelegt)
+const voices = t => {
+  if (!voiceCache.has(t)) voiceCache.set(t, Object.fromEntries((t.synchro || '').split('\n').map(line => {
+  const i = line.indexOf(':');
+  return [line.slice(0, i).trim(), line.slice(i + 1).trim()];
+}).filter(([actor, voice]) => actor && voice)));
+  return voiceCache.get(t);
+};
+// Kleiner Pfeil hinter einem Namen: öffnet den Wikipedia-Artikel der Person in einem neuen Tab
+const wikiUrl = name => `https://de.wikipedia.org/w/index.php?title=Spezial:Suche&go=Artikel&search=${encodeURIComponent(name.trim())}`;
+const wikiArrow = name => `<a class="pfeil" href="${wikiUrl(name)}" target="_blank" rel="noopener" title="Wikipedia: ${esc(name.trim())}" aria-label="Wikipedia: ${esc(name.trim())}"><svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5"/><path d="M6.2 5H11v4.8"/></svg></a>`;
+const personLink = name => `<a class="plain" href="#/person/${encodeURIComponent(name)}">${esc(name)}</a>`;
+
+// Personenseite: Einträge der eigenen Sammlung und die vollständige Filmografie aus dem Internet
+function person(name) {
+  const own = [];
+  for (const t of titles) {
+    const jobs = [];
+    for (const entry of (t.besetzung || '').split(',')) {
+      const [, actor, role] = entry.trim().match(/^(.*?)(?:\s*\((.*)\))?$/);
+      if (titleKey(actor) === titleKey(name)) jobs.push(role ? `als ${role}` : 'Darsteller');
+    }
+    for (const line of (t.stab || '').split('\n')) {
+      const i = line.indexOf(':');
+      if (line.slice(i + 1).split(',').some(n => titleKey(n) === titleKey(name))) jobs.push(line.slice(0, Math.max(i, 0)).trim());
+    }
+    for (const [actor, voice] of Object.entries(voices(t)))
+      if (voice.split(' / ').some(n => titleKey(n) === titleKey(name))) jobs.push(`deutsche Stimme von ${actor}`);
+    if (jobs.length) own.push({ t, jobs });
+  }
+  own.sort((a, b) => (a.t.jahr || 9999) - (b.t.jahr || 9999));
+  app.innerHTML = `
+    <div class="card" style="position:relative">
+      <a class="close" href="${lastList}" id="personClose" title="Schließen" aria-label="Schließen">✕</a>
+      <h1 style="padding-right:36px"><a class="still" href="${wikiUrl(name)}" target="_blank" rel="noopener" title="Wikipedia: ${esc(name)}">${esc(name)}</a></h1>
+      <h2 style="font-size:16px;margin:0 0 6px">In deiner Sammlung</h2>
+      ${own.length ? `<ul class="reihe">${own.map(({ t, jobs }) =>
+        `<li><a class="plain" href="#/titel/${t.id}">${esc(t.titel)}</a>${t.jahr ? ` <span class="muted">(${esc(t.jahr)})</span>` : ''} <span class="muted">· ${esc(jobs.join(', '))}</span></li>`).join('')}</ul>`
+        : '<p class="muted">Kein Eintrag.</p>'}
+      <h2 style="font-size:16px;margin:0 0 6px">Alle Projekte</h2>
+      <div id="projekte"><p class="muted">Wird geladen …</p></div>
+      <div id="synchron"></div>
+    </div>`;
+  // Zurück zur vorherigen Seite (meist der Film, aus dem man kam)
+  document.getElementById('personClose').onclick = e => { if (history.length > 1) { e.preventDefault(); history.back(); } };
+  api('/api/person?name=' + encodeURIComponent(name)).then(({ projekte, synchron }) => {
+    const box = document.getElementById('projekte');
+    if (!box) return;
+    // Synchronrollen aus dem Wikipedia-Artikel der Person: eigener Abschnitt, nur wenn es welche gibt
+    const spoken = (synchron || '').split('\n').filter(l => l.trim());
+    if (spoken.length) document.getElementById('synchron').innerHTML = `
+      <h2 style="font-size:16px;margin:18px 0 6px">Als Synchronsprecher</h2>
+      <p class="muted" style="margin:0 0 6px">${spoken.length} Synchronrollen laut Wikipedia</p>
+      <ul class="reihe">${spoken.map(line => {
+        const [entry, note] = line.split(' | ');
+        return `<li>${seriesLink(entry, 'film')}${note ? ` <span class="muted">· ${esc(note)}</span>` : ''}</li>`;
+      }).join('')}</ul>`;
+    const lines = projekte.split('\n').filter(l => l.trim());
+    box.innerHTML = lines.length ? `<p class="muted" style="margin:0 0 6px">${lines.length} Titel laut Wikidata</p><ul class="reihe">${lines.map(line => {
+      const [entry, fromWeb] = line.split(' | ');
+      // Für Titel der eigenen Sammlung die dort gespeicherte Rolle zeigen
+      const mine = own.find(o => titleKey(o.t.titel) === titleKey(parseSeriesLine(entry).name));
+      const jobs = mine ? mine.jobs.join(', ') : fromWeb;
+      return `<li>${seriesLink(entry, 'film')}${jobs ? ` <span class="muted">· ${esc(jobs)}</span>` : ''}</li>`;
+    }).join('')}</ul>` : '<p class="muted">Bei Wikidata wurde zu diesem Namen nichts gefunden.</p>';
+  }).catch(err => {
+    const box = document.getElementById('projekte');
+    if (box) box.innerHTML = `<p class="danger">Konnte nicht geladen werden: ${esc(err.message)}</p>`;
+  });
+}
+
+function seriesLink(line, typ) {
+  const { name, year } = parseSeriesLine(line);
+  const own = findOwn(name);
+  const when = year ? ` <span class="muted">(${year})</span>` : '';
+  return own ? `<a href="#/titel/${own.id}" style="color:var(--text)">${esc(name)}</a>${when}`
+    : `<a class="muted" href="#/neu/${typ}/${encodeURIComponent(name)}" title="Noch nicht in der Sammlung – hinzufügen">${esc(name)}</a>${when} <span class="muted">· nicht in der Sammlung</span>`;
+}
+
+function form(existing, presetTyp, presetTitle) {
+  const t = existing || { typ: presetTyp === 'serie' ? 'serie' : 'film', titel: presetTitle || '', laufzeit: '', staffeln: '', fsk: '', jahr: '', handlung: '', quelle: '', besetzung: '', stab: '', reihe: '', franchise: '', genre: '', synchro: '' };
+  app.innerHTML = `
+    <h1>${existing ? 'Sendung bearbeiten' : 'Sendung hinzufügen'}</h1>
+    <form class="card" id="f" style="position:relative;padding-top:38px">
+      <a class="close" href="${existing ? '#/titel/' + existing.id : lastList}" title="Schließen ohne Speichern" aria-label="Schließen ohne Speichern">✕</a>
+      <label for="q">Titel</label>
+      <div class="bar" style="margin-top:3px">
+        <input class="grow" id="q" name="titel" required autocomplete="off" placeholder="Titel eingeben" value="${esc(t.titel)}">
+        <button type="button" class="primary" id="go" title="Im Internet suchen" aria-label="Im Internet suchen" style="display:inline-flex;align-items:center"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></button>
+      </div>
+      <div id="hits"></div>
+      <div id="ladeStatus"></div>
+      <div class="row">
+        <label>Art der Sendung<select name="typ">
+          <option value="film"${t.typ === 'film' ? ' selected' : ''}>Film</option>
+          <option value="serie"${t.typ === 'serie' ? ' selected' : ''}>Serie</option>
+        </select></label>
+        <label>Genre<select name="genre">
+          <option value="">unbekannt</option>
+          ${[...new Set([...GENRES, ...genresOf(t)])].map(g => `<option${genresOf(t)[0] === g ? ' selected' : ''}>${esc(g)}</option>`).join('')}
+        </select></label>
+        <label id="laufzeitFeld">Lauflänge (min)<input name="laufzeit" type="number" min="0" value="${esc(t.laufzeit)}"></label>
+        <label id="staffelnFeld">Staffeln<input name="staffeln" type="number" min="0" value="${esc(t.staffeln)}"></label>
+        <label>FSK<select name="fsk">
+          <option value="">unbekannt</option>
+          ${[0, 6, 12, 16, 18].map(v => `<option value="${v}"${t.fsk === v ? ' selected' : ''}>ab ${v}</option>`).join('')}
+        </select></label>
+        <label>Produktionsjahr<input name="jahr" type="number" min="1880" max="2100" value="${esc(t.jahr)}"></label>
+      </div>
+      <details class="klapp"><summary>Weitere Genres<span id="nebenInfo"></span></summary>
+        <div class="nebengenres">${GENRES.map(g => `<label class="check"><input type="checkbox" name="nebengenre" value="${esc(g)}"${genresOf(t).slice(1).includes(g) ? ' checked' : ''}> ${esc(g)}</label>`).join('')}</div>
+      </details>
+      <label style="margin-bottom:12px">Besetzung<input name="besetzung" autocomplete="off" placeholder="Name (Rolle), Name (Rolle), …" value="${esc(t.besetzung)}"></label>
+      <details class="klapp"><summary>Synchronisation</summary>
+        <textarea name="synchro" aria-label="Synchronisation, eine Zeile je Darsteller" placeholder="Eine Zeile je Darsteller: „Darsteller: Synchronsprecher“" style="min-height:110px;margin-top:3px">${esc(t.synchro)}</textarea>
+      </details>
+      <details class="klapp"><summary>Franchise</summary>
+        <input name="franchise" aria-label="Franchise" autocomplete="off" list="franchiseListe" placeholder="z. B. Marvel Cinematic Universe" value="${esc(t.franchise)}">
+      </details>
+      <datalist id="franchiseListe">${[...new Set(titles.flatMap(x => (x.franchise || '').split(',').map(f => f.trim()).filter(Boolean)))].map(f => `<option value="${esc(f)}"></option>`).join('')}</datalist>
+      <details class="klapp"><summary>Weitere aus der Reihe</summary>
+      <div class="bar" style="margin:3px 0 8px">
+        <input class="grow" id="reiheNeu" aria-label="Titel zur Reihe hinzufügen" list="reiheListe" autocomplete="off" placeholder="Titel tippen – Vorschläge aus der Sammlung; Enter fügt hinzu">
+        <datalist id="reiheListe">${titles.filter(x => !existing || x.id !== existing.id).map(x =>
+          `<option value="${esc(x.titel)}">${x.typ === 'serie' ? 'Serie' : 'Film'}${x.jahr ? ' · ' + esc(x.jahr) : ''}</option>`).join('')}</datalist>
+        <button type="button" id="reiheAdd">Zur Reihe</button>
+      </div>
+      <textarea name="reihe" aria-label="Weitere aus der Reihe, eine Zeile je Titel" placeholder="Eine Zeile je Titel, z. B. „Titel (1999)“" style="min-height:90px">${esc(t.reihe)}</textarea>
+      <div id="reiheStatus" style="font-size:13px;margin:4px 0 0"></div>
+      </details>
+      <label style="margin-bottom:12px">Stab (eine Zeile je Funktion, z. B. „Regie: Name“)<textarea name="stab" style="min-height:120px;margin-top:3px">${esc(t.stab)}</textarea></label>
+      <label style="margin-bottom:12px">Handlung<textarea name="handlung">${esc(t.handlung)}</textarea></label>
+      <label>Trailer (YouTube-Link; leer = automatisch suchen)<input name="trailer" autocomplete="off" placeholder="https://www.youtube.com/watch?v=…" value="${t.trailer ? 'https://www.youtube.com/watch?v=' + esc(t.trailer) : ''}"></label>
+      <input type="hidden" name="quelle" value="${esc(t.quelle)}">
+      <input type="hidden" name="bewertung" value="${esc(t.bewertung)}">
+      <input type="hidden" name="rollenlinks" value="${esc(t.rollenlinks)}">
+      <input type="hidden" name="staffelbewertungen" value="${esc(t.staffelbewertungen)}">
+      <input type="hidden" name="wertung" value="${esc(t.wertung)}">
+      <label class="check"><input type="checkbox" name="merkliste"${t.merkliste ? ' checked' : ''}> Noch nicht gesehen – auf die Merkliste setzen</label>
+      <div class="bar" style="margin:14px 0 0">
+        <button class="primary">Speichern</button>
+      </div>
+    </form>`;
+
+  const f = document.getElementById('f'), hits = document.getElementById('hits'), q = document.getElementById('q');
+  let found = [], searched = false, searchNo = 0, pickNo = 0, typing;
+
+  const runSearch = async () => {
+    clearTimeout(typing);
+    if (!q.value.trim()) return;
+    searched = true;
+    const no = ++searchNo;
+    hits.innerHTML = '<p class="msg muted">Suche läuft …</p>';
+    try {
+      const result = await api('/api/suche?q=' + encodeURIComponent(q.value.trim()));
+      if (no !== searchNo) return;   // inzwischen wurde weitergetippt
+      found = result;
+      hits.innerHTML = found.length ? `<ul class="hits">${found.map((h, i) => `
+        <li data-i="${i}"><b>${esc(h.titel)}</b>
+          <span class="muted"> · ${h.typ === 'film' ? 'Film' : 'Serie'}${h.jahr ? ' · ' + esc(h.jahr) : ''}${h.beschreibung ? ' · ' + esc(h.beschreibung) : ''}</span></li>`).join('')}</ul>`
+        : '<p class="msg muted">Nichts gefunden – die Felder können auch von Hand ausgefüllt werden.</p>';
+    } catch (err) {
+      if (no === searchNo) hits.innerHTML = `<p class="msg danger">Suche fehlgeschlagen: ${esc(err.message)}</p>`;
+    }
+  };
+  // Filme haben eine Lauflänge, Serien stattdessen eine Anzahl Staffeln
+  const typChanged = () => {
+    const serie = f.typ.value === 'serie';
+    document.getElementById('laufzeitFeld').hidden = serie;
+    document.getElementById('staffelnFeld').hidden = !serie;
+  };
+  f.typ.onchange = typChanged;
+  typChanged();
+  // Reihe: je Zeile anzeigen, ob der Titel zu einem bestehenden Eintrag passt
+  const seriesLines = () => f.reihe.value.split('\n').filter(l => l.trim());
+  // Weitere Genres: Das Hauptgenre kann nicht zugleich sekundär sein; die Auswahl steht auch zugeklappt neben der Überschrift
+  const nebenBoxes = [...f.querySelectorAll('[name=nebengenre]')];
+  const nebenChanged = () => {
+    nebenBoxes.forEach(b => { b.disabled = b.value === f.genre.value; if (b.disabled) b.checked = false; });
+    const chosen = nebenBoxes.filter(b => b.checked).map(b => b.value);
+    document.getElementById('nebenInfo').textContent = chosen.length ? ' · ' + chosen.join(', ') : '';
+  };
+  f.genre.addEventListener('change', nebenChanged);
+  nebenBoxes.forEach(b => b.onchange = nebenChanged);
+  nebenChanged();
+  const reiheStatus = () => {
+    document.getElementById('reiheStatus').innerHTML = seriesLines().map(line => {
+      const { name } = parseSeriesLine(line);
+      return findOwn(name) ? `<div>✓ ${esc(name)} – in der Sammlung, wird verlinkt</div>`
+                           : `<div class="muted">○ ${esc(name)} – nicht in der Sammlung</div>`;
+    }).join('');
+  };
+  // Titel aus dem Eingabefeld übernehmen (mit Jahr, falls in der Sammlung) und chronologisch einsortieren
+  const reiheAdd = () => {
+    const input = document.getElementById('reiheNeu'), name = input.value.trim();
+    if (!name) return;
+    const own = findOwn(name), lines = seriesLines();
+    if (!lines.some(l => titleKey(parseSeriesLine(l).name) === titleKey(name)))
+      lines.push(own ? own.titel + (own.jahr ? ` (${own.jahr})` : '') : name);
+    lines.sort((a, b) => (parseSeriesLine(a).year || 9999) - (parseSeriesLine(b).year || 9999));
+    f.reihe.value = lines.join('\n');
+    input.value = '';
+    reiheStatus();
+  };
+  document.getElementById('reiheAdd').onclick = reiheAdd;
+  document.getElementById('reiheNeu').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); reiheAdd(); } };
+  f.reihe.oninput = reiheStatus;
+  reiheStatus();
+  document.getElementById('go').onclick = runSearch;
+  // Automatisch suchen, sobald kurz nicht mehr getippt wird
+  q.oninput = () => {
+    clearTimeout(typing);
+    searchNo++;
+    if (q.value.trim().length < 3) return hits.innerHTML = '';
+    typing = setTimeout(runSearch, 700);
+  };
+  // Eintrag ohne Daten bearbeiten: gleich mit dem gespeicherten Titel suchen
+  if (existing && !t.laufzeit && !t.staffeln && t.fsk == null && !t.jahr && !t.handlung && !t.besetzung && !t.stab) runSearch();
+  if (!existing && presetTitle) runSearch();
+  q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); runSearch(); } };
+
+  hits.onclick = async e => {
+    const li = e.target.closest('li[data-i]');
+    if (!li) return;
+    const h = found[li.dataset.i];
+    f.titel.value = h.titel;
+    f.typ.value = h.typ;
+    f.laufzeit.value = h.laufzeit ?? '';
+    f.staffeln.value = h.staffeln ?? '';
+    typChanged();
+    f.fsk.value = [0, 6, 12, 16, 18].includes(h.fsk) ? h.fsk : '';
+    f.jahr.value = h.jahr ?? '';
+    f.quelle.value = h.quelle;
+    f.handlung.value = f.besetzung.value = f.stab.value = f.reihe.value = f.franchise.value = f.rollenlinks.value = f.genre.value = f.synchro.value = '';
+    nebenBoxes.forEach(b => b.checked = false);
+    nebenChanged();
+    // Die Angaben kommen gestaffelt, das Wichtigste zuerst; jedes Feld füllt sich, sobald sein Teil da ist.
+    // pick zählt die Auswahl mit: Wird inzwischen ein anderer Treffer gewählt, verfällt der Rest dieser Abfrage.
+    const pick = ++pickNo, save = f.querySelector('button.primary:not(#go)'), status = document.getElementById('ladeStatus');
+    const parts = [
+      ['handlung', 'Handlung', d => { f.handlung.value = d.handlung; }],
+      ['besetzung', 'Besetzung und Synchronsprecher', d => { f.besetzung.value = d.besetzung; f.rollenlinks.value = d.rollenlinks || ''; f.synchro.value = d.synchro || ''; }],
+      ['stab', 'Stab und Genre', d => { f.stab.value = d.stab; f.genre.value = GENRES.includes(d.genre) ? d.genre : ''; nebenChanged(); }],
+      ['reihe', 'Reihe und Franchise', d => { f.reihe.value = d.reihe; f.franchise.value = d.franchise; reiheStatus(); }],
+    ];
+    const missing = [];
+    hits.innerHTML = '';
+    save.disabled = true;
+    for (const [i, [part, label, fill]] of parts.entries()) {
+      status.innerHTML = `<p class="msg muted">Lade ${esc(label)} … (${i + 1} von ${parts.length})</p>`;
+      try {
+        const d = await api(`/api/details?seite=${encodeURIComponent(h.seite)}&teil=${part}`);
+        if (pick !== pickNo || !f.isConnected) return;
+        fill(d);
+      } catch (err) {
+        if (pick !== pickNo || !f.isConnected) return;
+        missing.push(label);
+      }
+    }
+    save.disabled = false;
+    status.innerHTML = missing.length ? `<p class="msg danger">Nicht geladen: ${esc(missing.join(', '))}. Die Felder lassen sich von Hand ausfüllen – oder den Treffer später erneut wählen.</p>` : '';
+  };
+
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(f));
+    // Hauptgenre zuerst, dahinter die angekreuzten weiteren Genres
+    data.genre = [data.genre, ...new FormData(f).getAll('nebengenre')].filter(Boolean).join(', ');
+    delete data.nebengenre;
+    if (data.typ === 'serie') data.laufzeit = '';
+    else data.staffeln = '';
+    // Nur ein Titel ohne Daten: erst im Internet nachschlagen statt leer zu speichern
+    if (!searched && !data.laufzeit && !data.staffeln && !data.fsk && !data.jahr && !data.handlung.trim() && !data.besetzung.trim() && !data.stab.trim()) {
+      await runSearch();
+      if (found.length) hits.insertAdjacentHTML('afterbegin',
+        '<p class="msg muted">Treffer anklicken, um die Daten zu übernehmen – oder erneut „Speichern“ für einen Eintrag ohne Daten.</p>');
+      return;
+    }
+    try {
+      const saved = existing ? await send('PUT', '/api/titel/' + existing.id, data) : await send('POST', '/api/titel', data);
+      await load();
+      location.hash = '#/titel/' + saved.id;
+    } catch (err) {
+      hits.innerHTML = `<p class="msg danger">Speichern fehlgeschlagen: ${esc(err.message)}</p>`;
+    }
+  };
+  if (!existing) q.focus();
+}
+
+// ---------- Navigation ----------
+
+// Plakat eines Eintrags: einmal vom Server holen, danach aus dem Speicher
+const coverBox = document.getElementById('cover');
+const COVER_ICON = `<span class="coverIcon" aria-label="Filmplakat anzeigen"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="10" cy="8.5" r="1.3"/><path d="M19 15.5l-4-4-8.5 8.5"/></svg></span>`;
+let coverFor = null;
+const hideCover = () => { coverFor = null; coverBox.hidden = true; };
+function coverUrl(t) {
+  if (t.cover === '-') return Promise.resolve('');
+  if (!t.cover && !t.coverRequest) {
+    t.coverRequest = api('/api/cover?id=' + t.id)
+      .then(({ cover }) => (t.cover = cover || '-', cover))
+      .catch(() => (t.coverRequest = null, ''));
+  }
+  return t.cover ? Promise.resolve(t.cover) : t.coverRequest;
+}
+
+// Auswahlfeld im Header: Übersicht auf Filme oder Serien einschränken
+const ansicht = document.getElementById('ansicht');
+let ansichtBenutzt = false;   // nach der ersten Auswahl steht "Alle" statt des Platzhalters da
+ansicht.onchange = () => {
+  ansichtBenutzt = true;
+  const ziel = ansicht.value === 'alle' ? '#/' : '#/' + ansicht.value;
+  if (location.hash === ziel) route(); else location.hash = ziel;
+};
+
+// Zweites Auswahlfeld: nach Genre filtern. Angeboten werden die Genres, die in der Sammlung vorkommen.
+const genreSel = document.getElementById('genre'), genreX = document.getElementById('genreX');
+// Anzeige an den gewählten Filter angleichen: ohne Auswahl steht "Alle Genres" da, mit Auswahl das x zum Löschen
+function showGenre() {
+  genreSel.value = genreFilter;
+  genreSel.classList.toggle('gewaehlt', !!genreFilter);
+  genreX.hidden = !genreFilter;
+}
+function fillGenres() {
+  const used = [...new Set(titles.flatMap(genresOf))].sort((a, b) => a.localeCompare(b, 'de'));
+  if (genreFilter && !used.includes(genreFilter)) genreFilter = '';
+  // "Alle Genres" ist nur die Anzeige ohne Auswahl und steht nicht in der aufgeklappten Liste
+  genreSel.innerHTML = '<option value="" hidden>Alle Genres</option>'
+    + used.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+  showGenre();
+}
+function setGenre(genre) {
+  genreFilter = genre;
+  showGenre();
+  const view = location.hash.split('/')[1];
+  // in einer Liste sofort anwenden, sonst zur zuletzt gezeigten Liste wechseln
+  if (!view || ['filme', 'serien', 'alle', 'merkliste'].includes(view)) route(); else location.hash = lastList;
+}
+genreSel.onchange = () => setGenre(genreSel.value);
+genreX.onclick = () => setGenre('');
+
+// Liste, die gerade angezeigt wird (null bei Detail-, Personen- und Eingabeansicht), und die Stelle,
+// an der eine Liste zuletzt verlassen wurde – damit die Rückkehr dort weitermacht statt oben
+let shownList = null, listScroll = { key: null, y: 0 };
+function route() {
+  hideCover();
+  const [, view, arg, extra] = location.hash.split('/');
+  const key = ['filme', 'serien', 'merkliste'].includes(view) ? view : !view || view === 'alle' ? 'alle' : null;
+  const from = shownList;
+  if (from && !key) listScroll = { key: from, y: window.scrollY };   // Liste wird verlassen: Stelle merken
+  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === view));
+  ansicht.value = view === 'filme' || view === 'serien' ? view : ansichtBenutzt ? 'alle' : '';   // '' = Platzhalter
+  if (view === 'merkliste') list(undefined, true);
+  else if (view === 'filme') list('film');
+  else if (view === 'serien') list('serie');
+  else if (view === 'titel') detail(Number(arg));
+  else if (view === 'person') person(decodeURIComponent(arg || ''));
+  else if (view === 'neu') form(null, arg, extra && decodeURIComponent(extra));
+  else if (view === 'bearbeiten') form(titles.find(t => t.id === Number(arg)));
+  else list();
+  // Zurück in dieselbe Liste: an die gemerkte Stelle; in allen anderen Fällen an den Seitenanfang
+  window.scrollTo(0, key && !from && listScroll.key === key ? listScroll.y : 0);
+  shownList = key;
+  pinSearch();
+}
+
+
+// Willkommensseite: nur beim Start ohne Zieladresse; Klick schlägt die Klappe zu,
+// dann Schwarzblende und Aufblenden in die Übersicht
+(function intro() {
+  const el = document.getElementById('intro'), blende = document.getElementById('blende');
+  if (location.hash.length > 2) return el.remove();
+  // "Anno": das laufende Jahr in römischen Zahlen
+  let year = new Date().getFullYear(), roman = '';
+  [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]
+    .forEach(([value, sign]) => { while (year >= value) { roman += sign; year -= value; } });
+  document.getElementById('anno').textContent = roman;
+  el.querySelector('button').onclick = () => {
+    if (el.classList.contains('zu')) return;
+    el.classList.add('zu');
+    setTimeout(() => blende.classList.add('an'), 450);
+    setTimeout(() => {
+      el.remove();
+      history.replaceState(null, '', '#/alle');   // Neuladen (F5) zeigt danach direkt die Übersicht
+      blende.classList.remove('an');
+    }, 1150);
+  };
+})();
+
+// Zufallsgenerator: fragt erst nach einem Genre und zieht dann eine Sendung. Die Walze läuft acht Sekunden und bremst
+// wie am Spielautomaten ab; danach steht der Titel pulsierend im ganzen Fenster.
+const zufall = document.getElementById('zufall');
+let zufallTimer = null;
+function closeDice() {
+  clearTimeout(zufallTimer);
+  zufall.hidden = true;
+  zufall.innerHTML = '';
+}
+const diceClose = '<button type="button" class="zu" title="Schließen" aria-label="Schließen">✕</button>';
+// Schritt 1: Genres zum Eingrenzen markieren (mehrere möglich), dann "Start". Ohne Markierung gilt alles.
+let diceGenres = [];   // zuletzt markierte Genres; bleiben für "Genre ändern" erhalten
+function openDice() {
+  if (!titles.length) return;
+  clearTimeout(zufallTimer);
+  const count = {};
+  titles.forEach(t => genresOf(t).forEach(g => count[g] = (count[g] || 0) + 1));
+  const used = Object.keys(count).sort((a, b) => a.localeCompare(b, 'de'));
+  diceGenres = diceGenres.filter(g => used.includes(g));
+  // Die Anzahl steht nicht auf dem Knopf, sondern erscheint nach einer Sekunde Verweilen (data-tip, siehe Stylesheet)
+  zufall.innerHTML = `${diceClose}
+    <div class="automat"><div class="kopf">Was läuft heute?</div>
+      <p class="frage">Soll es ein bestimmtes Genre sein?</p>
+      <div class="genrewahl">
+        ${used.map(g => `<button type="button" data-g="${esc(g)}" aria-pressed="${diceGenres.includes(g)}" data-tip="${count[g]} ${count[g] === 1 ? 'Sendung' : 'Sendungen'}">${esc(g)}</button>`).join('')}
+        <div class="startzeile"><button type="button" class="start">Start</button></div>
+      </div></div>`;
+  zufall.hidden = false;
+  zufall.querySelector('.zu').onclick = closeDice;
+  zufall.querySelector('.genrewahl').onclick = e => {
+    const choice = e.target.closest('button[data-g]');
+    if (choice) {
+      // Markierung umschalten
+      const on = choice.getAttribute('aria-pressed') !== 'true';
+      choice.setAttribute('aria-pressed', on);
+      diceGenres = [...zufall.querySelectorAll('button[data-g][aria-pressed="true"]')].map(b => b.dataset.g);
+    } else if (e.target.closest('.start')) rollDice(diceGenres);
+  };
+}
+// Schritt 2: aus allen Einträgen (oder denen der markierten Genres) ziehen und die Walze laufen lassen
+function rollDice(genres = []) {
+  const pool = genres.length ? titles.filter(t => genresOf(t).some(g => genres.includes(g))) : [...titles];
+  // Vor jeder Ziehung neu mischen (Fisher-Yates): Die Reihenfolge der Liste ist jedes Mal eine andere
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  if (!pool.length) return;
+  clearTimeout(zufallTimer);
+  const any = () => pool[Math.floor(Math.random() * pool.length)];
+  const pick = any();
+  // 56 vorbeilaufende Titel, dann der gezogene (landet in der mittleren Zeile) und einer darunter.
+  // Derselbe Titel kommt frühestens nach sechs anderen wieder – bei kleinen Töpfen so spät wie möglich.
+  const gap = Math.min(6, pool.length - 1), rows = [];
+  for (let i = 0; i < 58; i++) {
+    if (i === 56) { rows.push(pick); continue; }
+    const blocked = new Set(rows.slice(Math.max(0, i - gap)));
+    if (i >= 56 - gap) blocked.add(pick);          // auch kurz vor und nach dem gezogenen Titel nicht
+    // Reicht der Topf dafür nicht, wird schrittweise gelockert: wenigstens nicht zweimal direkt hintereinander
+    const near = i >= 56 - gap, prev = rows[i - 1];
+    const choices = [pool.filter(t => !blocked.has(t)), pool.filter(t => t !== prev && !(near && t === pick)),
+                     near ? pool.filter(t => t !== pick) : [], pool.filter(t => t !== prev), pool];
+    const free = choices.find(list => list.length);
+    rows.push(free[Math.floor(Math.random() * free.length)]);
+  }
+  zufall.innerHTML = `${diceClose}
+    <div class="automat"><div class="kopf">Was läuft heute?${genres.length ? ' · ' + esc(genres.length > 3 ? genres.length + ' Genres' : genres.join(', ')) : ''}</div>
+      <div class="fenster"><div class="walze">${rows.map(r => `<div>${esc(r.titel)}</div>`).join('')}</div></div></div>`;
+  zufall.hidden = false;
+  zufall.querySelector('.zu').onclick = closeDice;
+  const quick = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const walze = zufall.querySelector('.walze');
+  walze.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-(rows.length - 3) * 72}px)` }],
+    { duration: quick ? 1 : 8000, easing: 'cubic-bezier(.1, .55, .12, 1)', fill: 'forwards' });
+  zufallTimer = setTimeout(() => showPick(pick, genres), quick ? 300 : 8500);
+}
+// Schritt 3: der gezogene Titel bildschirmfüllend
+function showPick(t, genres = []) {
+  const facts = [t.typ === 'serie' ? 'Serie' : 'Film', t.jahr, genresOf(t)[0]].filter(Boolean).map(esc).join(' · ');
+  zufall.innerHTML = `${diceClose}
+    <div class="ergebnis"><div class="heute">Heute läuft</div>
+      <a class="titel${t.titel.length > 26 ? ' lang' : ''}" href="#/titel/${t.id}" title="Zum Eintrag">${esc(t.titel)}</a>
+      <div class="meta">${facts}</div>
+      <div class="bar"><button type="button" id="nochmal">Nochmal würfeln</button><button type="button" id="anders">Genre ändern</button></div></div>`;
+  zufall.querySelector('.zu').onclick = closeDice;
+  zufall.querySelector('.titel').onclick = closeDice;   // der Link führt zur Detailansicht
+  document.getElementById('nochmal').onclick = () => rollDice(genres);
+  // Plakat halb durchsichtig hinter den Titel legen, sobald seine Adresse da ist (Serien: große Fassung von TVmaze)
+  coverUrl(t).then(url => {
+    const stage = zufall.querySelector('.ergebnis');
+    if (!url || !stage || !stage.contains(document.getElementById('nochmal'))) return;
+    const img = new Image();
+    img.className = 'plakat';
+    img.alt = '';
+    img.onload = () => { if (zufall.contains(stage)) { zufall.insertBefore(img, stage); requestAnimationFrame(() => img.classList.add('da')); } };
+    img.src = url.replace('/medium_portrait/', '/original_untouched/');
+  });
+  document.getElementById('anders').onclick = openDice;
+}
+document.getElementById('wuerfel').onclick = openDice;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !zufall.hidden) closeDice(); });
+
+// Klick auf "Filmdatenbank": zurück zur Übersicht mit leerem Suchfeld
+document.querySelector('.brand').onclick = e => {
+  e.preventDefault();
+  filter = '';
+  genreFilter = '';
+  showGenre();
+  if (location.hash === '#/') route(); else location.hash = '#/';
+};
+
+// Filmrolle im Header: beim Überfahren spult sie Film ab, beim Verlassen rollt sie ihn wieder auf.
+// Rückwärts abgespielt läuft dieselbe Bewegung zurück – die Rolle dreht dann in die Gegenrichtung.
+(function reel() {
+  const brand = document.querySelector('.brand');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !brand.animate) return;
+  const turns = 100000;   // praktisch endlos, aber rückwärts abspielbar
+  const spin = brand.querySelector('.spin').animate(
+    [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-360deg)' }], { duration: 1500, iterations: turns });
+  const film = brand.querySelector('.strip svg').animate(
+    [{ transform: 'translateX(-18px)' }, { transform: 'translateX(0)' }], { duration: 500, iterations: turns });
+  const strip = brand.querySelector('.strip').animate(
+    [{ width: '0px' }, { width: 'clamp(50px, calc(100vw - 400px), 170px)' }], { duration: 2600, fill: 'both' });
+  const all = [spin, film, strip];
+  all.forEach(a => a.pause());
+  const unwind = () => all.forEach(a => { a.playbackRate = 1; a.play(); });
+  const rewind = () => {
+    if (!strip.currentTime) return all.forEach(a => a.pause());
+    all.forEach(a => { a.playbackRate = -2.2; a.play(); });
+    // Film ganz aufgerollt: Rolle bleibt stehen (außer es wird inzwischen wieder abgespult)
+    strip.finished.then(() => { if (strip.playbackRate < 0) { spin.pause(); film.pause(); } }).catch(() => {});
+  };
+  brand.onmouseenter = brand.onfocus = unwind;
+  brand.onmouseleave = brand.onblur = rewind;
+})();
+
+window.addEventListener('hashchange', route);
+anmelden().then(load).then(route).catch(err => { app.innerHTML = `<p class="danger">Sammlung nicht ladbar: ${esc(err.message)}</p>`; });
+</script>
+</body>
+</html>

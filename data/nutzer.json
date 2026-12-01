@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "iter": 300000,
+ "nutzer": {
+  "senv": {
+   "admin": true,
+   "gesperrt": false,
+   "neu": false,
+   "einrichtung": {
+    "salz": "PafiPRbF5VH4BR1LFCIZPg==",
+    "wert": "SfkrtQFISiagenewokFC1kAkRW3twp4j3HC+CQi2p1a61tmxQY8Ikylb6lTWkWnVpyo78jxQo9CeauqU"
+   },
+   "angelegt": "2026-12-01"
+  }
+ }
+}

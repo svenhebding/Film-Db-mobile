@@ -1,0 +1,72 @@
+/* Film-Db-mobile: Anmeldung und Verwaltung im Stil der Titelkarte (Stummfilm-Zwischentitel) */
+#konto { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; overflow-y: auto; padding: 24px 0;
+         background: radial-gradient(ellipse at center, #2b2b2b 0%, #0c0c0c 62%, #000 100%);
+         color: #ece8dc; font-family: Georgia, "Times New Roman", serif; text-align: center; }
+#konto::before { content: ""; position: fixed; inset: -100px; pointer-events: none; opacity: .18;
+         background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+         animation: korn .45s steps(5) infinite; }
+html.konto-offen { overflow: hidden; }
+.kkarte { position: relative; z-index: 1; width: min(400px, calc(100vw - 44px)); margin: 8px; padding: 28px 30px 24px; background: #111;
+          border: 2px solid #ece8dc; outline: 1px solid #ece8dc; outline-offset: 6px; animation: flimmern 2.3s steps(1) infinite; }
+.kkarte.breit { width: min(640px, calc(100vw - 44px)); }
+.kkarte .zeile { font-size: 12px; letter-spacing: .32em; text-transform: uppercase; color: var(--muted); }
+.kkarte h2 { font-size: 24px; font-weight: 400; font-style: italic; margin: 8px 0 18px; }
+.kkarte h3 { font-size: 16px; font-weight: 400; font-style: italic; margin: 22px 0 8px; }
+.kkarte p { margin: 0 0 14px; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+.kkarte .muted { color: var(--muted); }
+.kkarte .klein { font-size: 12px; text-align: left; }
+.kkarte form { font-family: "Segoe UI", system-ui, sans-serif; }
+.kfeld { display: block; margin: 0 0 12px; text-align: left; }
+.kfeld span { display: block; margin: 0 0 4px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.kfeld input { width: 100%; font-size: 16px; }   /* 16px: iOS zoomt sonst beim Antippen hinein */
+.kbleiben { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 14px; cursor: pointer;
+            font: 14px/1.3 "Segoe UI", system-ui, sans-serif; color: var(--text); }
+.kbleiben input { width: 17px; height: 17px; margin: 0; padding: 0; accent-color: var(--text); }
+.kkarte .meldung { min-height: 0; margin: 0 0 12px; font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--danger); }
+.kkarte .meldung:empty { display: none; }
+.kkarte .meldung.gut { color: var(--muted); }
+.kkarte .knoepfe { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; font-family: "Segoe UI", system-ui, sans-serif; }
+.kkarte .knoepfe.senk { flex-direction: column; }
+.klinks { display: flex; justify-content: space-between; margin-top: 18px; font-family: "Segoe UI", system-ui, sans-serif; }
+button.link { padding: 2px 0; border: 0; background: none; color: var(--muted); font-size: 13px; }
+button.link:hover { color: var(--text); border: 0; text-decoration: underline; }
+.kkarte .code { margin: 6px 0 16px; padding: 12px 8px; border: 1px dashed var(--line); font: 600 19px/1.3 ui-monospace, Consolas, monospace;
+                letter-spacing: .06em; color: #fff; user-select: all; word-break: break-all; }
+.hilfe { margin: 4px 0 12px; text-align: left; font: 13px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--muted); }
+.hilfe summary { cursor: pointer; color: var(--text); }
+.hilfe ol { margin: 8px 0 0; padding-left: 20px; }
+.hilfe a { color: var(--text); }
+.kkarte .ktabelle { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; text-align: left; }
+.kkarte table { width: 100%; border-collapse: collapse; font: 14px/1.35 "Segoe UI", system-ui, sans-serif; }
+.kkarte td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.kkarte tr:last-child td { border-bottom: 0; }
+.kkarte td.aktionen { text-align: right; }
+.kkarte td.aktionen button { margin: 2px 0 2px 4px; padding: 4px 9px; font-size: 13px; }
+.kreihe { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+.kreihe input { flex: 1 1 150px; min-width: 0; font-size: 16px; }
+@media (max-width: 560px) {
+  .kkarte { padding: 22px 18px 20px; }
+  .kkarte td { display: block; border: 0; padding: 4px 10px; }
+  .kkarte tr { display: block; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .kkarte td.aktionen { text-align: left; }
+  .kkarte td.aktionen button { margin: 2px 4px 2px 0; }
+}
+
+/* Konto-Knopf im Header: Name und ein Punkt für den Speicherstand */
+.kontowahl { position: relative; }
+#kontoKnopf { display: flex; align-items: center; gap: 7px; padding: 4px 9px; border-radius: 999px; font-size: 13px; color: var(--muted);
+              background: transparent; border-color: transparent; }
+#kontoKnopf:hover, #kontoKnopf[aria-expanded="true"] { color: var(--text); border-color: var(--line); }
+#kontoKnopf .kname { max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#kontoPunkt { width: 8px; height: 8px; border-radius: 50%; background: #3e9e57; flex: none; transition: background .2s; }
+#kontoPunkt[data-zustand="offen"] { background: #c9a200; }
+#kontoPunkt[data-zustand="laeuft"] { background: #c9a200; animation: puls .8s ease-in-out infinite alternate; }
+#kontoPunkt[data-zustand="fehler"] { background: var(--danger); }
+@keyframes puls { to { opacity: .3; } }
+.kmenue { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 190px; padding: 6px; text-align: left;
+          background: var(--panel); border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 8px 24px rgba(0, 0, 0, .55); }
+.kmenue .kwer { padding: 6px 10px 8px; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.kmenue button { display: block; width: 100%; padding: 7px 10px; text-align: left; border: 0; background: none; font-size: 14px; border-radius: 6px; }
+.kmenue button:hover { background: var(--line); border: 0; }
+@media (max-width: 620px) { #kontoKnopf .kname { display: none; } }
+@media (prefers-reduced-motion: reduce) { #konto::before, .kkarte, #kontoPunkt { animation: none !important; } }
