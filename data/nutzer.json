@@ -57,7 +57,7 @@
   },
   "gast004": {
    "admin": false,
-   "gesperrt": false,
+   "gesperrt": true,
    "neu": true,
    "salz": "WtCkTqp43FVA2RYPCbUbvQ==",
    "passwort": "6UWuAU7zZaMaoWNCoJ04PBB6UsRQfVtK1V2nS+JkEMKq3M7KDHc856ev67HDGhypDSDTVSJ3PteyTOk4",
