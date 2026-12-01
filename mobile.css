@@ -105,7 +105,11 @@ button.link:hover { color: var(--text); border: 0; text-decoration: underline; }
   header a.brand { left: 12px; }
   header .zeile2 { gap: 8px; }
   .bar.such { margin: -8px -12px 0; padding: 8px 12px 12px; }
-  .lupe { left: -22px; }
+  /* Suchfeld bleibt beim Scrollen immer sichtbar unter dem Header (kein Zusammenklappen zur Lupe) */
+  .lupe { display: none !important; }
+  .suche-zu .bar.such { pointer-events: auto; }
+  .suche-zu .bar.such::before { opacity: 1; }
+  .suche-zu .bar.such input { clip-path: inset(-6px); transform: none; opacity: 1; visibility: visible; transition: none; }
 
   /* ---- Listen als Karten: Titel über die ganze Breite, darunter FSK · Länge · Jahr, rechts die Bewertung ---- */
   .tablewrap { background: none; border: 0; }
