@@ -6,11 +6,12 @@
    "admin": true,
    "gesperrt": false,
    "neu": false,
-   "einrichtung": {
-    "salz": "PafiPRbF5VH4BR1LFCIZPg==",
-    "wert": "SfkrtQFISiagenewokFC1kAkRW3twp4j3HC+CQi2p1a61tmxQY8Ikylb6lTWkWnVpyo78jxQo9CeauqU"
-   },
-   "angelegt": "2026-12-01"
+   "angelegt": "2026-12-01",
+   "salz": "7yqeD5gDh96R4tzYubJKPw==",
+   "passwort": "umt+RZnujK48SorIfa6GA5SzYwO9Dm8Lzw/swMTg6M7AAYDvFiGuWsVdLLBIAbS9+hjIYH7rlqciYBih",
+   "rcSalz": "Kycmy5WUBhPXZ2X9uddhAw==",
+   "wiederherstellung": "XFCA6+XR0gxP1B9bvoPtR3Pwq0RKdC2T0M0fkxf/0aIuJpxHPzukYnFGPVkv4bUP1aXsSqADfQEijiKE",
+   "token": "p4/4tAWLkb1RIfSMhcx9d2ld0ajMLYG+A9zJd6+4cS5tYbbO2KD4ERBu4HVgJZuRqTP3dKv/TxAQVRAU6WMYTzhxdE4YJOIvIn02iCEchonOMYn9eVOpbNUaRrqN+aqdF/eXTCOEXt+GmjGEY9ubT8rZiyIx4rbwzw=="
   }
  }
 }
