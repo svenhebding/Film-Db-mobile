@@ -236,9 +236,33 @@
     const el = ebene(true);
     el.classList.toggle('breit', breit);
     el.innerHTML = html;
+    augen(el);
     const erstes = el.querySelector('input:not([type=checkbox]), button.primary');
     if (erstes) setTimeout(() => erstes.focus(), 30);
     return el;
+  }
+  // Auge in jedem Passwortfeld: Eingabe anzeigen bzw. wieder verbergen
+  const AUGE_AUF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const AUGE_ZU = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7c2 0 3.7.7 5.1 1.6M22 12s-3.6 7-10 7c-2 0-3.7-.7-5.1-1.6"/><path d="M9.9 14.1a3 3 0 0 1 4.2-4.2"/><path d="M3 21 21 3"/></svg>';
+  function augen(el) {
+    el.querySelectorAll('input[type=password]').forEach(input => {
+      const huelle = document.createElement('span');
+      huelle.className = 'pwfeld';
+      input.replaceWith(huelle);
+      const knopf = document.createElement('button');
+      knopf.type = 'button';
+      knopf.className = 'auge';
+      const zeigen = an => {
+        input.type = an ? 'text' : 'password';
+        knopf.innerHTML = an ? AUGE_ZU : AUGE_AUF;
+        knopf.setAttribute('aria-label', an ? 'Passwort verbergen' : 'Passwort anzeigen');
+        knopf.title = knopf.getAttribute('aria-label');
+        knopf.setAttribute('aria-pressed', an);
+      };
+      knopf.onclick = () => { zeigen(input.type === 'password'); input.focus(); };
+      zeigen(false);
+      huelle.append(input, knopf);
+    });
   }
   const meldung = (el, msg, gut = false) => { const m = el.querySelector('.meldung'); m.textContent = msg; m.classList.toggle('gut', gut); };
   // Formular abschicken: Knopf sperren, Fehler anzeigen
@@ -449,7 +473,7 @@
       <div class="ktabelle"><table><tbody>${zeilen}</tbody></table></div>
       <h3>Neuer Nutzer</h3>
       <form id="kNeu" class="kreihe">
-        <input name="name" placeholder="Name (klein, ohne Leerzeichen)" autocapitalize="none" spellcheck="false" required>
+        <input name="name" placeholder="Name" autocapitalize="none" spellcheck="false" required>
         <input name="pw" type="password" placeholder="Startpasswort" autocomplete="new-password" required>
         <button class="primary">Anlegen</button>
       </form>
@@ -460,6 +484,7 @@
         <button class="primary">Ersetzen</button></form>${tokenHilfe}</details>
       <p class="meldung${gut ? ' gut' : ''}" role="alert">${h(hinweis)}</p>
       <div class="knoepfe"><button type="button" class="primary" id="kApp">Zur Filmdatenbank</button><button type="button" id="kAbmelden">Abmelden</button></div>`;
+    augen(el);
     el.querySelector('#kApp').onclick = () => (fertigGeladen ? ebene(false) : weiter('app'));
     el.querySelector('#kAbmelden').onclick = abmelden;
     const fehler = err => { meldung(el, err.message); el.querySelector('.meldung').classList.remove('gut'); };

@@ -43,12 +43,20 @@ button.link:hover { color: var(--text); border: 0; text-decoration: underline; }
 .kkarte td.aktionen { text-align: right; }
 .kkarte td.aktionen button { margin: 2px 0 2px 4px; padding: 4px 9px; font-size: 13px; }
 .kreihe { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
-.kreihe input { flex: 1 1 150px; min-width: 0; font-size: 16px; }
+.kreihe input, .kreihe .pwfeld { flex: 1 1 150px; min-width: 0; font-size: 16px; }
+.kreihe .pwfeld input { width: 100%; }
+.kkarte td { white-space: normal; }
+/* Passwortfeld mit Auge */
+.pwfeld { position: relative; display: block; }
+.pwfeld input { padding-right: 44px; }
+.auge { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; padding: 0; display: grid; place-items: center;
+        border: 0; border-radius: 6px; background: none; color: var(--muted); }
+.auge:hover, .auge[aria-pressed="true"] { color: var(--text); border: 0; }
 @media (max-width: 560px) {
   .kkarte { padding: 22px 18px 20px; }
   .kkarte td { display: block; border: 0; padding: 4px 10px; }
   .kkarte tr { display: block; padding: 6px 0; border-bottom: 1px solid var(--line); }
-  .kkarte td.aktionen { text-align: left; }
+  .kkarte td.aktionen { text-align: left; padding-top: 6px; }
   .kkarte td.aktionen button { margin: 2px 4px 2px 0; }
 }
 
