@@ -27,6 +27,7 @@ EINGRIFFE = (   # (gesucht, ersetzt) - jede Stelle muss genau einmal vorkommen
      '<link rel="icon" type="image/svg+xml" href="images/favicon.svg">\n'
      '<link rel="apple-touch-icon" href="images/filmdatenbank.png">\n'
      '<meta name="theme-color" content="#0c0c0c">'),
+    ("<title>Filmdatenbank (lokal)</title>", "<title>Filmdatenbank (mobil)</title>"),
     ("</style>\n</head>", '</style>\n<link rel="stylesheet" href="mobile.css?{stand}">\n</head>'),
     ('<main id="app"></main>\n\n<script>', '<main id="app"></main>\n\n<script src="mobile.js?{stand}"></script>\n<script>'),
     ("const res = await fetch(path, options);", "const res = await mobileFetch(path, options);   // Film-Db-mobile: server.py im Worker"),
