@@ -37,7 +37,7 @@
   },
   "gast002": {
    "admin": false,
-   "gesperrt": false,
+   "gesperrt": true,
    "neu": true,
    "salz": "ru+ytQtb3CqSRUPGuw3Alg==",
    "passwort": "H7gf0XqH3snzs9Ca0WS45A6hKaHeRvpp18typghONW94PJYOum35G0TXkzZfMDwYJ7pSGv0oQdHuZ5Ej",
