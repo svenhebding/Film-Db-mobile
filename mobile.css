@@ -70,3 +70,83 @@ button.link:hover { color: var(--text); border: 0; text-decoration: underline; }
 .kmenue button:hover { background: var(--line); border: 0; }
 @media (max-width: 620px) { #kontoKnopf .kname { display: none; } }
 @media (prefers-reduced-motion: reduce) { #konto::before, .kkarte, #kontoPunkt { animation: none !important; } }
+
+/* ======================================================================
+   Handy und kleine Tablets: die Oberfläche der Desktop-Version, für Touch und schmale Bildschirme umgestellt.
+   index.html bleibt wie in der Desktop-Version; alles Mobile steht hier.
+   ====================================================================== */
+
+/* Touch-Geräte: keine Plakat-Vorschau beim Überfahren (gibt es ohne Maus nicht), kein Zoom beim Antippen von Feldern */
+@media (hover: none) {
+  #cover { display: none !important; }
+  .coverIcon { display: none; }
+  th:first-child { padding-left: 14px; }
+  input, select, textarea { font-size: 16px; }
+  button, .btn, a { -webkit-tap-highlight-color: transparent; }
+  tbody tr:hover { background: none; }
+  tbody tr:active { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+}
+
+@media (max-width: 640px) {
+  body { font-size: 15px; }
+  main { padding: 16px 12px calc(48px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 21px; margin-bottom: 12px; }
+  .card { padding: 18px 14px; }
+  .close { top: 8px; right: 8px; width: 40px; height: 40px; }   /* größere Tippfläche */
+  header div { padding: 8px 12px 6px; gap: 2px 14px; }
+  header a.brand { left: 12px; }
+  header .zeile2 { gap: 8px; }
+  .bar.such { margin: -8px -12px 0; padding: 8px 12px 12px; }
+  .lupe { left: -22px; }
+
+  /* ---- Listen als Karten: Titel über die ganze Breite, darunter FSK · Länge · Jahr, rechts die Bewertung ---- */
+  .tablewrap { background: none; border: 0; }
+  #rows table, #rows tbody { display: block; width: 100%; }
+  #rows thead { display: block; margin: 0 0 8px; }
+  #rows thead tr { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
+  #rows thead tr::-webkit-scrollbar { display: none; }
+  #rows thead th { position: static; display: inline-flex; align-items: center; width: auto !important; padding: 5px 11px;
+         border: 1px solid var(--line); border-radius: 999px; box-shadow: none; background: var(--panel); font-size: 13px; flex: none; }
+  #rows thead th:not([data-sort]) { display: none; }
+  #rows thead th:has(.sortmark.on) { color: var(--text); border-color: var(--muted); }
+  #rows .sortmark { opacity: .55; }
+  #rows tbody tr { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; column-gap: 12px; row-gap: 4px;
+         margin: 0 0 8px; padding: 11px 12px 11px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  #rows td { padding: 0; border: 0 !important; border-radius: 0 !important; white-space: nowrap; text-align: left; }
+  #rows td:nth-child(1) { grid-column: 1 / 4; grid-row: 1; white-space: normal; font-size: 16px; line-height: 1.3; }
+  #rows td:nth-child(2) { grid-column: 1; grid-row: 2; }
+  #rows td:nth-child(3) { grid-column: 2; grid-row: 2; color: var(--muted); font-size: 14px; }
+  #rows td:nth-child(4) { grid-column: 3; grid-row: 2; color: var(--muted); font-size: 14px; }
+  #rows td:nth-child(5) { grid-column: 4; grid-row: 1 / 3; }
+  #rows table:has(th[data-sort="staffeln"]) td:nth-child(3)::before { content: "Staffeln: "; }
+  #rows .titelzelle { gap: 0; }
+  #rows .score { width: 44px; height: 44px; font-size: 16px; }
+  #rows .score.none { font-size: 9px; }
+  #rows .seen { width: 44px; height: 44px; }
+
+  /* ---- Detailansicht ---- */
+  .detailcover { width: 104px; margin: 34px 0 12px 12px; }   /* unter dem Schließen-Knopf */
+  .crew { gap: 3px 12px; }
+  .trailer { margin-left: -4px; margin-right: -4px; }
+
+  /* ---- Eingabe ---- */
+  form .row { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  textarea { min-height: 150px; }
+
+  /* ---- Bewertung: Regler mit genug Platz zum Ziehen ---- */
+  #rating form { padding: 22px 16px 46px; width: calc(100vw - 32px); }
+  #rating .krit { grid-template-columns: 9.3em minmax(60px, 1fr) 26px; gap: 10px; padding: 7px 0; font-size: 13.5px; }
+  #rating .krit input { height: 28px; }
+  #rating .gew { grid-template-columns: 1fr 84px 14px; }
+}
+
+/* Sehr schmale Geräte (z. B. iPhone SE): Filter im Header kompakter */
+@media (max-width: 380px) {
+  header select { font-size: 12px; padding-right: 15px; }
+  #rows tbody tr { column-gap: 9px; padding-left: 12px; }
+}
+
+/* Als App vom Home-Bildschirm gestartet: Platz für Notch und Statusleiste */
+@media (display-mode: standalone) {
+  header { padding-top: env(safe-area-inset-top); }
+}

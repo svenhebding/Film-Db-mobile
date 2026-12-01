@@ -16,6 +16,13 @@ HIER = Path(__file__).parent
 QUELLE = HIER.parent / "filmdatenbank"
 
 EINGRIFFE = (   # (gesucht, ersetzt) - jede Stelle muss genau einmal vorkommen
+    ('<meta name="viewport" content="width=device-width, initial-scale=1">',
+     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+     '<link rel="manifest" href="manifest.webmanifest">\n'
+     '<meta name="apple-mobile-web-app-capable" content="yes">\n'
+     '<meta name="mobile-web-app-capable" content="yes">\n'
+     '<meta name="apple-mobile-web-app-status-bar-style" content="black">\n'
+     '<meta name="apple-mobile-web-app-title" content="Filme">'),
     ('<link rel="icon" type="image/svg+xml" href="images/favicon.svg">',
      '<link rel="icon" type="image/svg+xml" href="images/favicon.svg">\n'
      '<link rel="apple-touch-icon" href="images/filmdatenbank.png">\n'
