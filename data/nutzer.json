@@ -16,12 +16,14 @@
   "gast1234": {
    "admin": false,
    "gesperrt": false,
-   "neu": true,
-   "salz": "LoOy70jLcWudC6lbfwQH/A==",
-   "passwort": "AAEJhdmIbktV87ykAbcnKsRngfZyQq8ny/+3t3UpwM12ai94GTGMR089qbrXRNo2FZhKQW1Oj7YcTQbB",
+   "neu": false,
+   "salz": "+KLHju2oTHvOu8audVxqqg==",
+   "passwort": "pMQlXedkL4ZdVeb03bVMHnhCC4V0YT4rudk2IgbTZfiZRZe8/3tv0Nyb9pzDvjxU1TzW+h6tyYqhIlp6",
    "token": "Ayoi+p/7Pz96+KjpLdbzh1rSnzBNtDjW77UzzLjETJBz9n4aNl2RE/+ecGsgrmU/FFHELEhwLNoqpqeCiy7IgcyFUei0w1cr9Ys437fpKwmv9KvUxrnXA7/JVPGlZO62+HHCvG0Y8K7a3u5A+/d2rc3J7N8SrXSfcQ==",
    "admin_kopie": "4L7OAMbK/WFK7fy05Zlo1XfNW3gOLl/hdB3eRPbLgnxe8pyxwVkPgh0HDEzsnZte3/ZuFoljUrqTn6Rz",
-   "angelegt": "2026-12-01"
+   "angelegt": "2026-12-01",
+   "rcSalz": "RmaQD6lyFJ2j88KdxNVyXA==",
+   "wiederherstellung": "PkA+CsqCZx8kx8+MGMzg+NJNwsUZDzn/Zu+ZeiBT5MJw2Yw1rGxkJAJuxbmUlmEQbBmdjPglUYBRkegr"
   }
  }
 }
